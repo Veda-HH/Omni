@@ -1,0 +1,35 @@
+name: Validate Omni HTML
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "OmniApp/index.html"
+      - ".github/workflows/validate-omni.yml"
+  pull_request:
+    paths:
+      - "OmniApp/index.html"
+      - ".github/workflows/validate-omni.yml"
+
+jobs:
+  javascript-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("OmniApp/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html, re.I)
+          inline = [script for script in scripts if script.strip()]
+          if len(inline) != 1:
+              raise SystemExit(f"Expected one inline script, found {len(inline)}")
+          Path("/tmp/omni-inline.js").write_text(inline[0], encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/omni-inline.js
