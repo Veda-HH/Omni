@@ -4,11 +4,23 @@ This is the living checklist of changes required to turn the current HTML Omni b
 
 ## Current target
 
-- [ ] Keep the existing HTML app as the starting point. Do not rewrite it in another language or replace its interface just to get Level 1 working.
+- [x] Keep the existing HTML app as the starting point. Do not rewrite it in another language or replace its interface just to get Level 1 working. The current file is now stored at `OmniApp/index.html`.
 - [ ] Get the app online for free and make it accessible to Veda and Psych.
 - [ ] Make board data persistent and shared between both users.
 - [ ] Support **live synchronization**: when one person changes the board, the other person's open app should receive and display the change automatically, without refreshing.
 - [ ] Keep access private to individually authenticated users who have been invited. The app URL itself must not grant access.
+
+## Implemented foundation (2026-12-08)
+
+- [x] Created and applied the initial Supabase database foundation in project `dbnjjzgdryggdqcvzqmb` (PostgreSQL 17, region us-west-2).
+- [x] Created `public.workspaces`, `public.workspace_members`, and `public.board_states` with row-level security enabled.
+- [x] Added member-only read/write policies for shared board state and enabled Realtime Postgres Changes for `board_states`.
+- [x] Added a board version counter and update timestamp trigger; hardened its function search path.
+- [x] Committed both database migrations under `supabase/migrations/`.
+- [ ] Create the first authenticated user, provision the initial workspace and owner membership, and add Psych as an invited member. No users, workspace, memberships, or board data exist yet.
+- [ ] Add the Supabase browser client, login UI, shared-board load/save, and realtime subscription to `OmniApp/index.html`.
+
+**Important implementation detail:** the database foundation deliberately does not allow browser clients to create workspaces or membership rows. The first workspace and its owner/member records must be provisioned through a trusted administrative path before normal app sign-in can load a board. Do not weaken RLS to make onboarding easier.
 
 ## App changes
 
@@ -17,7 +29,7 @@ This is the living checklist of changes required to turn the current HTML Omni b
 - [ ] The current app saves its board to browser `localStorage` using the key `omni1` (and can fall back to `plane1` when loading). This means each browser/device currently has its own separate board.
 - [ ] Connect the app to a shared remote database so both users load and save the same board.
 - [ ] Keep the existing board structure and serialization logic where practical. The current `dump()` function serializes `items`, `LK`, `B`, `uid`, `px`, `py`, and `z`; the current `load()` function rebuilds the board from that data.
-- [ ] On startup, authenticate the user, retrieve the shared board, and then load it into the existing app.
+- [ ] On startup, authenticate the user, retrieve the shared board, and then load it into the existing app. The current HTML currently builds starter/demo objects before it checks localStorage; the new startup flow must wait for the authenticated shared-board result before showing/seeding a board.
 - [ ] Save changes to the shared database rather than relying only on `localStorage`.
 - [ ] Do not let first-run starter content overwrite an existing shared board.
 - [ ] Preserve the existing Copy board JSON and Load board JSON tools as manual backup/import options unless there is a clear reason to improve them.
@@ -49,7 +61,7 @@ This is the living checklist of changes required to turn the current HTML Omni b
 
 ### 5. Migration and data safety
 
-- [ ] Provide a one-time way to transfer the existing browser's `omni1` board into the shared database.
+- [ ] Provide a one-time way to transfer the existing browser's `omni1` board into the shared database. Keep the existing localStorage data untouched until the remote copy is confirmed.
 - [ ] Before migration, allow the user to export/download a JSON backup of the current board.
 - [ ] Make migration safe to repeat or clearly prevent accidental duplicate/overwrite behavior.
 - [ ] Keep a manual JSON export/import path for recovery.
@@ -108,4 +120,4 @@ When working on this app:
 - **Current app:** Existing single-file HTML app; retain it as the Level 1 starting point.
 - **Initial users:** Veda and Psych, with invited users potentially supported later.
 - **Immediate priority:** Level 1 only. Self-hosting and offline/local-network operation are later goals.
-- **Not done yet:** No hosting project, database project, authentication, or live-sync implementation has been created.
+- **Not done yet:** No hosting project or authentication accounts have been created. The database schema and security foundation exist, but no workspace or board data has been provisioned and the HTML app is not yet connected to Supabase. Live sync is not implemented.
