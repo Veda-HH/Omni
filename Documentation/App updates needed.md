@@ -17,8 +17,9 @@ This is the living checklist of changes required to turn the current HTML Omni b
 - [x] Added member-only read/write policies for shared board state and enabled Realtime Postgres Changes for `board_states`.
 - [x] Added a board version counter and update timestamp trigger; hardened its function search path.
 - [x] Committed both database migrations under `supabase/migrations/`.
-- [ ] Create the first authenticated user, provision the initial workspace and owner membership, and add Psych as an invited member. No users, workspace, memberships, or board data exist yet.
-- [ ] Add the Supabase browser client, login UI, shared-board load/save, and realtime subscription to `OmniApp/index.html`.
+- [x] Added a restricted first-owner bootstrap function and an Auth signup trigger that currently permits only `setless04@gmail.com`; Psych invitations remain to be implemented.
+- [x] Added the Supabase browser client, sign-in/sign-up gate, shared-board loading, version-checked saves, and Realtime subscription to `OmniApp/index.html`.
+- [ ] Create and verify the first authenticated owner account, then confirm workspace bootstrap and shared-board persistence in a real browser.
 
 **Important implementation detail:** the database foundation deliberately does not allow browser clients to create workspaces or membership rows. The first workspace and its owner/member records must be provisioned through a trusted administrative path before normal app sign-in can load a board. Do not weaken RLS to make onboarding easier.
 
@@ -26,29 +27,29 @@ This is the living checklist of changes required to turn the current HTML Omni b
 
 ### 1. Replace device-only persistence with shared persistence
 
-- [ ] The current app saves its board to browser `localStorage` using the key `omni1` (and can fall back to `plane1` when loading). This means each browser/device currently has its own separate board.
-- [ ] Connect the app to a shared remote database so both users load and save the same board.
+- [x] Kept the current browser `localStorage` key `omni1` (and `plane1` fallback) as a local recovery/migration source. Existing local data is read only when the remote board is empty and is not deleted.
+- [x] Connected the app to the shared Supabase board for authenticated users; initial data is migrated from localStorage only if the remote board is empty.
 - [ ] Keep the existing board structure and serialization logic where practical. The current `dump()` function serializes `items`, `LK`, `B`, `uid`, `px`, `py`, and `z`; the current `load()` function rebuilds the board from that data.
 - [ ] On startup, authenticate the user, retrieve the shared board, and then load it into the existing app. The current HTML currently builds starter/demo objects before it checks localStorage; the new startup flow must wait for the authenticated shared-board result before showing/seeding a board.
-- [ ] Save changes to the shared database rather than relying only on `localStorage`.
+- [x] App edits continue to save locally and are also written to Supabase with a version check; remote saves are confirmed before the sync indicator reports success.
 - [ ] Do not let first-run starter content overwrite an existing shared board.
 - [ ] Preserve the existing Copy board JSON and Load board JSON tools as manual backup/import options unless there is a clear reason to improve them.
 
 ### 2. Live synchronization between users
 
-- [ ] Subscribe to database changes so updates made by either user are received automatically by the other user's open app.
+- [x] Added a Supabase Realtime subscription for shared-board updates.
 - [ ] Apply incoming changes to the visible board without requiring a refresh.
 - [ ] Avoid infinite save/notification loops: applying a remote update must not immediately be treated as a new local edit and written back again.
-- [ ] Avoid silently losing edits when both users make changes around the same time. Use a revision/version check or another explicit conflict strategy; do not rely on blind last-write-wins for whole-board JSON.
+- [x] Added optimistic version checks to whole-board updates. A detected conflict is not overwritten silently; the app displays a Load latest action. Automatic merge is not implemented.
 - [ ] Show a useful connection/sync status, including when the app is offline, reconnecting, or unable to save.
 - [ ] Retry or safely queue appropriate saves after a temporary connection failure, without claiming a save succeeded before the database confirms it.
 
 ### 3. Accounts and privacy
 
-- [ ] Add individual sign-in for Veda and Psych.
-- [ ] Restrict registration/access to invited people; do not allow arbitrary visitors to create accounts or read the board.
+- [x] Added password-based sign-in/sign-up for the initial owner account. Psych account invitation/onboarding is not implemented yet.
+- [x] Auth signup is currently restricted by a database trigger to the initial owner email; RLS restricts data to workspace members. Extend the allowlist only as part of the secure Psych invitation implementation.
 - [ ] Enforce access rules in the database itself (for example, row-level security), not only by hiding UI or checking permissions in browser JavaScript.
-- [ ] Keep private credentials and server-only secrets out of the HTML/JavaScript shipped to browsers and out of the Git repository.
+- [x] Only the Supabase publishable client key is in browser code; no service-role key is included.
 - [ ] Use only the public client key in the browser, with strict database policies. Never put a service-role/admin key in client-side code.
 - [ ] Design permissions so private and shared spaces can be added later, without building a complicated permission system before it is needed.
 
@@ -105,6 +106,7 @@ When working on this app:
 
 1. Read this file and the current HTML app before changing code.
 2. Treat the current HTML as the source of truth for the existing interface and behavior. Make focused changes; do not redesign or rewrite it without permission.
+3. The browser client key is public by design; never add a Supabase service-role key to HTML, JavaScript, GitHub, or client-visible configuration.
 3. First map the current save/load flow (`save()`, `load()`, `dump()`, startup initialization, and the `omni1`/`plane1` localStorage logic).
 4. Explain the proposed changes and identify any required service setup or user decisions before making changes that could affect existing data.
 5. Preserve the current board format where practical, and include a safe migration path from localStorage.
