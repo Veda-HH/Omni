@@ -1135,7 +1135,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  av.visible=P.tp;av.position.set(P.x,P.y,P.z);av.rotation.y=P.yaw;av.scale.y=cr&&!P.fly?.65:1;
  if(clk3.length&&t-lc>400){lc=t;clk3.forEach(d3)}R.render(sc,cam)}
 
-/* ---------- Omni authentication, shared board, and realtime ---------- */
+/* ---------- Omni authentication, shared board, realtime, and versioned persistence ---------- */
 (()=>{
  const SUPABASE_URL='https://dbnjjzgdryggdqcvzqmb.supabase.co';
  const SUPABASE_KEY='sb_publishable_ZPODWxUizFkIw2n6KX8W8g_ku8x-NzH';
