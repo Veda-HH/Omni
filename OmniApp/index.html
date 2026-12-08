@@ -1158,7 +1158,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(email.value.trim().toLowerCase()!==OWNER_EMAIL){say('This email is not authorized for Omni registration.');return}
   if(password.value.length<8){say('Use a password with at least 8 characters.');return}
   setBusy(true);say('Creating your secure account…');
-  const {data,error}=await client.auth.signUp({email:OWNER_EMAIL,password:password.value});
+  const {data,error}=await client.auth.signUp({email:OWNER_EMAIL,password:password.value,options:{emailRedirectTo:window.location.origin}});
   setBusy(false);
   if(error){say(error.message);return}
   if(data.session){await enter(data.session.user)}
