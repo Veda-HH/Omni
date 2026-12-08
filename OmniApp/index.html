@@ -265,6 +265,17 @@ td.fx{color:var(--ac);font-weight:700}
 /* lines: handles */
 .lhe{filter:drop-shadow(0 2px 4px rgba(20,30,80,.4))}
 /* ==== /omni design v2 ==== */
+
+/* Omni account gate and sync status */
+#omni-gate{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,13,15,.88);backdrop-filter:blur(10px);color:#eef5f1}
+#omni-gate[hidden]{display:none}#omni-gate .og-card{width:min(420px,100%);padding:28px;border:1px solid #52645d;border-radius:18px;background:#18211e;box-shadow:0 20px 70px #0008}
+#omni-gate h1{margin:0 0 6px;font-size:30px}#omni-gate p{color:#bdc9c2;margin:6px 0 18px}#omni-gate label{display:block;margin:12px 0 5px;color:#dce7e1}
+#omni-gate input{width:100%;padding:12px;border:1px solid #53645c;border-radius:9px;background:#101815;color:#fff;font:inherit}
+#omni-gate button{padding:11px 15px;border:0;border-radius:9px;background:#38b99b;color:#08251d;font:700 14px inherit;font-family:inherit;cursor:pointer}
+#omni-gate button.secondary{background:#35443d;color:#eaf3ee}#omni-gate .og-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+#omni-gate #og-msg{min-height:22px;margin:14px 0 0;color:#f5c27a;font-size:13px}
+#omni-sync{position:fixed;z-index:20;right:10px;top:58px;padding:6px 10px;border-radius:9px;background:var(--ui);border:1px solid var(--bd);font-size:12px;display:flex;gap:8px;align-items:center}
+#omni-sync button{border:0;border-radius:6px;padding:4px 7px;background:var(--ac);color:#fff;cursor:pointer}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;700&display=swap"></head><body>
 <div id="view"><div id="world"></div></div>
 <canvas id="gl"></canvas>
@@ -279,6 +290,7 @@ td.fx{color:var(--ac);font-weight:700}
 <div id="zoom" class="pill"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button></div>
 <div id="hint2d">Scroll to zoom · drag the canvas to pan · drag the orange dots on an item’s sides to connect · drag any edge to resize</div>
 <div id="ctx" class="pill"></div><div id="hud" class="pill">WASD move · mouse look · Space jump (double-tap to fly) · Shift sprint / descend · C crouch · V third person · E edit what you’re looking at · Q drop a sticky · Esc frees cursor</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),view=$('#view'),world=$('#world');
@@ -383,7 +395,8 @@ function sync(){$('#bgr').value=B.grid;$('#bsz').value=B.size;$('#bsn').checked=
 bp.oninput=e=>{const t=e.target.id,v=e.target.value;if(t=='bbg')B.bg=v;if(t=='bgr')B.grid=v;if(t=='bsz')B.size=+v;if(t=='bsn')B.snap=e.target.checked;if(t=='bth')document.documentElement.dataset.theme=v=='auto'?'':v;apply();save()};
 bp.onclick=e=>{const t=e.target.id;if(e.target.dataset.t){tpl(e.target.dataset.t);bp.hidden=true}if(t=='bbr'){B.bg='';apply();save()}if(t=='bex'){const j=JSON.stringify(dump());$('#bjs').value=j;$('#bjs').select();try{navigator.clipboard.writeText(j)}catch(x){}}if(t=='bim'){try{load(JSON.parse($('#bjs').value))}catch(x){alert('That JSON could not be read.')}}if(t=='bcl'){items.forEach(i=>i.el.remove());items=[];LK=[];select(null);save()}};
 const dump=()=>JSON.parse(JSON.stringify({items,LK,B,uid,px,py,z},(k,v)=>k=='el'?undefined:v));
-function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}}
+let omniRemoteSave=()=>{};
+function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}omniRemoteSave()}
 function load(d){items.forEach(i=>i.el.remove());items=d.items;LK=d.LK||[];Object.assign(B,d.B);uid=d.uid||100;px=d.px;py=d.py;z=d.z;items.forEach(i=>{if(i.type=='doc'&&!i.hc){i.hc=i.c;i.c='#ffffff'}if(i.type=='sheet'&&!i.hc){i.hc='#c9ecd0';i.c='#ffffff'}});items.forEach(mk);select(null);sync();apply()}
 addEventListener('input',save);addEventListener('change',save);
 function fit(){if(!items.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;items.forEach(i=>{if(i.type=='draw')i.pts.forEach(p=>{a=Math.min(a,p[0]+i.x);b=Math.min(b,p[1]+i.y);c=Math.max(c,p[0]+i.x);d=Math.max(d,p[1]+i.y)});else{a=Math.min(a,i.x);b=Math.min(b,i.y);c=Math.max(c,i.x+i.w);d=Math.max(d,i.y+i.h)}});z=Math.min(2,innerWidth/(c-a+160),innerHeight/(d-b+200));px=innerWidth/2-(a+c)/2*z;py=innerHeight/2-(b+d)/2*z;apply()}
@@ -1065,7 +1078,7 @@ add('sticky',-380,-170).text='Ideas live here';add('sticky',-150,-120).text='Zoo
 add('text',-380,-260).text='Product roadmap';add('doc',150,-250);add('sheet',-400,110);add('shape',100,150).round=true;
 items.forEach(i=>{if(i.type!='draw'){i.el.remove();mk(i)}});select(null);
 (()=>{const it={id:uid++,type:'draw',x:0,y:0,c:'#ff6a3d',pts:[]};for(let a=0;a<=30;a++)it.pts.push([-180+a*7,-30+Math.sin(a/3)*22]);items.push(it);mk(it)})();
-px=innerWidth/2;py=innerHeight/2;try{const s=localStorage.getItem('omni1')||localStorage.getItem('plane1');if(s)load(JSON.parse(s))}catch(e){}sync();apply();commit();
+px=innerWidth/2;py=innerHeight/2;sync();apply();commit();
 // ---------- 3D ----------
 let R,sc,cam,grp,av,boxes=[],ox=0,oy=0,last=0,dragL=false,lastSp=0;const keys={};
 const P={x:0,y:0,z:0,vy:0,yaw:0,pitch:-.6,fly:false,tp:false,eye:1.7,g:true};
@@ -1121,4 +1134,101 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  if(P.tp){const dx=-Math.sin(P.yaw)*Math.cos(P.pitch),dy=Math.sin(P.pitch),dz=-Math.cos(P.yaw)*Math.cos(P.pitch);cam.position.set(ex-dx*5,Math.max(.4,ey-dy*5+.6),ez-dz*5)}else cam.position.set(ex,ey,ez);
  av.visible=P.tp;av.position.set(P.x,P.y,P.z);av.rotation.y=P.yaw;av.scale.y=cr&&!P.fly?.65:1;
  if(clk3.length&&t-lc>400){lc=t;clk3.forEach(d3)}R.render(sc,cam)}
+
+/* ---------- Omni authentication, shared board, and realtime ---------- */
+(()=>{
+ const SUPABASE_URL='https://dbnjjzgdryggdqcvzqmb.supabase.co';
+ const SUPABASE_KEY='sb_publishable_ZPODWxUizFkIw2n6KX8W8g_ku8x-NzH';
+ const OWNER_EMAIL='setless04@gmail.com';
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ let user=null,workspaceId=null,remoteVersion=0,remoteReady=false,remoteDirty=false,remoteTimer=null,channel=null;
+ document.body.insertAdjacentHTML('beforeend',`
+ <div id="omni-gate"><div class="og-card"><h1>omni<span style="color:#ff8b62">.</span></h1>
+ <p>Your private workspace. Sign in to continue.</p>
+ <label for="og-email">Email</label><input id="og-email" type="email" autocomplete="username" value="${OWNER_EMAIL}" readonly>
+ <label for="og-password">Password</label><input id="og-password" type="password" autocomplete="current-password" placeholder="Your password">
+ <div class="og-actions"><button id="og-login">Sign in</button><button id="og-signup" class="secondary">Create account</button></div>
+ <div id="og-msg" role="status">Only the initial owner account is currently authorized. Email verification may be required.</div></div></div>
+ <div id="omni-sync" hidden><span id="omni-sync-label">Connecting…</span><button id="omni-reload" hidden>Load latest</button><button id="omni-signout">Sign out</button></div>`);
+ const gate=document.querySelector('#omni-gate'),msg=document.querySelector('#og-msg'),email=document.querySelector('#og-email'),password=document.querySelector('#og-password'),syncBox=document.querySelector('#omni-sync'),syncLabel=document.querySelector('#omni-sync-label'),reloadBtn=document.querySelector('#omni-reload');
+ const status=s=>{syncLabel.textContent=s;};
+ const say=s=>{msg.textContent=s;};
+ const setBusy=b=>{document.querySelector('#og-login').disabled=b;document.querySelector('#og-signup').disabled=b;};
+ async function signUp(){
+  if(email.value.trim().toLowerCase()!==OWNER_EMAIL){say('This email is not authorized for Omni registration.');return}
+  if(password.value.length<8){say('Use a password with at least 8 characters.');return}
+  setBusy(true);say('Creating your secure account…');
+  const {data,error}=await client.auth.signUp({email:OWNER_EMAIL,password:password.value});
+  setBusy(false);
+  if(error){say(error.message);return}
+  if(data.session){await enter(data.session.user)}
+  else say('Account created. Check your email for the verification link, then return here and sign in.');
+ }
+ async function signIn(){
+  if(password.value.length<1){say('Enter your password.');return}
+  setBusy(true);say('Signing in…');
+  const {data,error}=await client.auth.signInWithPassword({email:OWNER_EMAIL,password:password.value});
+  setBusy(false);
+  if(error){say(error.message);return}
+  await enter(data.user);
+ }
+ async function enter(authUser){
+  user=authUser;
+  if((user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();user=null;say('This account is not authorized for this Omni workspace.');return}
+  say('Securing your workspace…');
+  const {data:bootId,error:bootError}=await client.rpc('bootstrap_omni_workspace');
+  if(bootError){say('Workspace setup failed: '+bootError.message);return}
+  const {data:members,error:memberError}=await client.from('workspace_members').select('workspace_id,role').eq('user_id',user.id).limit(1);
+  if(memberError||!members||!members.length){say('No workspace membership was found. '+(memberError?.message||''));return}
+  workspaceId=members[0].workspace_id||bootId;
+  const {data:board,error:boardError}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
+  if(boardError||!board){say('Could not load the shared board: '+(boardError?.message||'No board record'));return}
+  remoteVersion=Number(board.version);
+  if(board.data&&Array.isArray(board.data.items)){
+   load(board.data);
+  }else{
+   let initial=dump();
+   let local=null;
+   try{const raw=localStorage.getItem('omni1')||localStorage.getItem('plane1');if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.items))local=parsed}}catch(e){}
+   if(local)initial=local;
+   const {data:saved,error:saveError}=await client.from('board_states').update({data:initial,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();
+   if(saveError||!saved){say('Initial board setup was not confirmed. Your browser copy has been left untouched. '+(saveError?.message||'The board changed during setup; sign in again.'));return}
+   remoteVersion=Number(saved.version);
+   load(initial);
+  }
+  remoteDirty=false;remoteReady=true;
+  gate.hidden=true;syncBox.hidden=false;status('Connected · synced');
+  if(channel)await client.removeChannel(channel);
+  channel=client.channel('omni-board-'+workspaceId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
+   const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
+   if(remoteDirty){status('Update conflict · your edits are not saved');reloadBtn.hidden=false;return}
+   if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);status('Connected · latest received')}
+  }).subscribe(state=>{if(state==='SUBSCRIBED')status('Connected · synced');else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
+ }
+ omniRemoteSave=()=>{
+  if(!remoteReady||!workspaceId||!user)return;
+  remoteDirty=true;status('Saving…');clearTimeout(remoteTimer);
+  remoteTimer=setTimeout(async()=>{
+   const snapshot=dump();
+   const {data,error}=await client.from('board_states').update({data:snapshot,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();
+   if(error){status('Save failed · local copy retained');console.error('Omni save failed',error);return}
+   if(!data){status('Update conflict · your edits are not saved');reloadBtn.hidden=false;return}
+   remoteVersion=Number(data.version);remoteDirty=false;status('Connected · saved');reloadBtn.hidden=true;
+  },500);
+ };
+ reloadBtn.addEventListener('click',async()=>{
+  const {data,error}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
+  if(error){status('Could not load latest board');return}
+  clearTimeout(remoteTimer);remoteVersion=Number(data.version);remoteDirty=false;
+  if(data.data&&Array.isArray(data.data.items))load(data.data);
+  reloadBtn.hidden=true;status('Connected · latest loaded');
+ });
+ document.querySelector('#og-login').addEventListener('click',signIn);
+ document.querySelector('#og-signup').addEventListener('click',signUp);
+ password.addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});
+ document.querySelector('#omni-signout').addEventListener('click',async()=>{remoteReady=false;clearTimeout(remoteTimer);if(channel)await client.removeChannel(channel);await client.auth.signOut();user=null;workspaceId=null;remoteDirty=false;syncBox.hidden=true;gate.hidden=false;say('Signed out. Your browser backup remains on this device.')});
+ client.auth.getSession().then(({data,error})=>{if(error){say(error.message);return}if(data.session)enter(data.session.user)});
+ client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&!gate.hidden){remoteReady=false;syncBox.hidden=true;gate.hidden=false}});
+})();
+
 </script></body></html>
