@@ -81,6 +81,7 @@ These are the current proposed choices, not accounts or services that have alrea
 ## Testing checklist
 
 - [ ] Veda and Psych can sign in using separate accounts.
+- [ ] GitHub Actions JavaScript syntax validation workflow completes successfully for `OmniApp/index.html`.
 - [ ] An uninvited person cannot sign in, read board data, or write board data.
 - [ ] Both users load the same saved board on different devices/browsers.
 - [ ] A change made by Veda appears on Psych's already-open app without refreshing, and vice versa.
