@@ -398,10 +398,10 @@ $('#bset').onclick=()=>bp.hidden=!bp.hidden;
 function sync(){$('#bgr').value=B.grid;$('#bsz').value=B.size;$('#bsn').checked=B.snap}
 bp.oninput=e=>{const t=e.target.id,v=e.target.value;if(t=='bbg')B.bg=v;if(t=='bgr')B.grid=v;if(t=='bsz')B.size=+v;if(t=='bsn')B.snap=e.target.checked;if(t=='bth')document.documentElement.dataset.theme=v=='auto'?'':v;apply();save()};
 bp.onclick=e=>{const t=e.target.id;if(e.target.dataset.t){tpl(e.target.dataset.t);bp.hidden=true}if(t=='bbr'){B.bg='';apply();save()}if(t=='bex'){const j=JSON.stringify(dump());$('#bjs').value=j;$('#bjs').select();try{navigator.clipboard.writeText(j)}catch(x){}}if(t=='bim'){try{load(JSON.parse($('#bjs').value))}catch(x){alert('That JSON could not be read.')}}if(t=='bcl'){items.forEach(i=>i.el.remove());items=[];LK=[];select(null);save()}};
-const dump=()=>JSON.parse(JSON.stringify({items,LK,B,uid,px,py,z},(k,v)=>k=='el'?undefined:v));
+const dump=()=>JSON.parse(JSON.stringify({items,LK,B,uid},(k,v)=>k=='el'?undefined:v));
 let omniRemoteSave=()=>{};
 function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}omniRemoteSave()}
-function load(d){items.forEach(i=>i.el.remove());items=d.items;LK=d.LK||[];Object.assign(B,d.B);uid=d.uid||100;px=d.px;py=d.py;z=d.z;items.forEach(i=>{if(i.type=='doc'&&!i.hc){i.hc=i.c;i.c='#ffffff'}if(i.type=='sheet'&&!i.hc){i.hc='#c9ecd0';i.c='#ffffff'}});items.forEach(mk);select(null);sync();apply()}
+function load(d){items.forEach(i=>i.el.remove());items=d.items;LK=d.LK||[];Object.assign(B,d.B||{});uid=d.uid||100;items.forEach(i=>{if(i.type=='doc'&&!i.hc){i.hc=i.c;i.c='#ffffff'}if(i.type=='sheet'&&!i.hc){i.hc='#c9ecd0';i.c='#ffffff'}});items.forEach(mk);select(null);sync();apply()}
 addEventListener('input',save);addEventListener('change',save);
 function fit(){if(!items.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;items.forEach(i=>{if(i.type=='draw')i.pts.forEach(p=>{a=Math.min(a,p[0]+i.x);b=Math.min(b,p[1]+i.y);c=Math.max(c,p[0]+i.x);d=Math.max(d,p[1]+i.y)});else{a=Math.min(a,i.x);b=Math.min(b,i.y);c=Math.max(c,i.x+i.w);d=Math.max(d,i.y+i.h)}});z=Math.min(2,innerWidth/(c-a+160),innerHeight/(d-b+200));px=innerWidth/2-(a+c)/2*z;py=innerHeight/2-(b+d)/2*z;apply()}
 $('#zoom').insertAdjacentHTML('beforeend','<button id="zf" title="Fit to content">⤢</button>');$('#zf').onclick=fit;
@@ -1204,7 +1204,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    if(local)initial=local;
    const {data:saved,error:saveError}=await client.from('board_states').update({data:initial,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();
    if(saveError||!saved){say('Initial board setup was not confirmed. Your browser copy has been left untouched. '+(saveError?.message||'The board changed during setup; sign in again.'));return}
-   remoteVersion=Number(saved.version);
+   remoteVersion=Number(saved.version);remoteBase=initial;
    load(initial);
   }
   remoteDirty=false;remoteReady=true;
