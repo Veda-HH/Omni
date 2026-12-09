@@ -11,7 +11,7 @@
 - [ ] Test live cursors in two separate browsers/devices.
 - [ ] Have `bakunasjay@gmail.com` request an 8-digit code, sign in, and confirm membership and shared-board access.
 - [ ] Test a board edit from each account, refresh both sessions, and confirm the saved board persists.
-- [ ] Commit the applied SQL changes as a tracked migration before the next schema change. The SQL has been applied to the project, but the migration file has not yet been added to the repository.
+- [x] Added the applied allowlisted-member/join SQL as tracked migration `supabase/migrations/20261209062000_allowlisted_member_join.sql`.
 
 **Persistence finding:** the shared board is already stored in Supabase, not just in browser storage. Current app saves use localStorage as a local recovery copy plus a version-checked update to `public.board_states`. The database query confirmed a populated JSONB board record. This is a positive verification of current storage, not yet a full two-user durability test.
 
@@ -146,3 +146,8 @@ When working on this app:
 - [ ] In Supabase Dashboard, change the **Magic Link** email template to display `{{ .Token }}` (and remove `{{ .ConfirmationURL }}`) so Supabase sends a numeric code rather than a clickable link.
 - [ ] Test first-time owner account verification and subsequent OTP sign-ins.
 - [ ] Build secure invite/onboarding flow for Psych before expanding beyond the initial owner account.
+
+
+## Claude handoff
+
+- [x] Added `Documentation/Claude Handoff - Omni collaboration.md` with the current architecture, account rules, persistence behavior, Realtime cursors/presence, deployment workflow, known limitations, and end-to-end acceptance tests. Claude should read this before making further changes.
