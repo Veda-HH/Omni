@@ -1552,6 +1552,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  function login(name){activeUser=name;welcome.style.display='none';desktop.style.display='block';taskLabel.textContent=name+' — Omni OS';}
  function showWindow(name,html){title.textContent=name;content.innerHTML=html;win.style.display='flex';startMenu.style.display='none';}
  function app(name){
+  if(name!=='tetris')stopTetris();
   if(!activeUser){open();return}
   if(name==='computer')showWindow('My Computer','<h3>My Computer</h3><p>Welcome to Omni OS, '+esc(activeUser)+'.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div>💾 Local Disk (C:)</div><div>📁 My Documents</div><div>🖥️ Control Panel</div><div>🌐 Network</div></div><p style="margin-top:24px">Your personal Omni desktop.</p>');
   else if(name==='notepad')showWindow('Untitled - Notepad','<textarea id="os-notes" style="width:100%;height:100%;min-height:250px;resize:none" placeholder="Start typing...">'+esc(notes)+'</textarea>');
@@ -1571,7 +1572,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const draw=()=>{content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;b.classList.toggle('revealed',mines.open.has(i));b.disabled=mines.open.has(i)||mines.over;if(mines.open.has(i)){if(mines.bombs.has(i)){b.textContent='✹';b.style.color='#c00'}else{const c=count(i);b.textContent=c||'';b.style.color=({1:'#1769c2',2:'#16833b',3:'#d22',4:'#34258b',5:'#8b241d',6:'#168b8b',7:'#222',8:'#777'})[c]||'#222'}}else{b.textContent=mines.flags.has(i)?'🚩':'';b.disabled=mines.over}b.setAttribute('aria-label',mines.flags.has(i)?'Flagged square':mines.open.has(i)?'Revealed square':'Covered square')});content.querySelector('#os-ms-count').textContent='💣 '+(bombCount-mines.flags.size)};
   const reveal=i=>{if(mines.over||mines.flags.has(i)||mines.open.has(i))return;if(!mines.started){first=i;mines.bombs=safeFirst();mines.started=true}if(mines.bombs.has(i)){mines.open.add(i);draw();finish(false);mines.bombs.forEach(j=>mines.open.add(j));draw();return}
    const queue=[i];while(queue.length){const cur=queue.pop();if(mines.open.has(cur)||mines.flags.has(cur))continue;mines.open.add(cur);if(count(cur)===0)neighbors(cur).forEach(j=>{if(!mines.open.has(j)&&!mines.bombs.has(j))queue.push(j)})}
-   if(mines.open.size===total-bombCount)finish(true);draw();
+   if(mines.open.size===total-bombCount||(mines.flags.size===bombCount&&[...mines.flags].every(j=>mines.bombs.has(j))))finish(true);draw();
   };
   const toggleFlag=i=>{if(mines.over||mines.open.has(i))return;if(mines.flags.has(i))mines.flags.delete(i);else if(mines.flags.size<bombCount)mines.flags.add(i);draw()};
   content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;b.addEventListener('click',()=>reveal(i));b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i)});let hold=null;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')hold=setTimeout(()=>{toggleFlag(i);hold=null},420)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(hold){clearTimeout(hold);hold=null}}))});
@@ -1590,7 +1591,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   showWindow('Tetris','<div class="os-tetris"><canvas id="os-tetris-canvas" width="250" height="500"></canvas><div class="os-tetris-side"><b>OMNI TETRIS</b><p>Score: <b id="os-tetris-score">0</b></p><p>Lines: <b id="os-tetris-lines">0</b></p><button id="os-tetris-pause">Pause</button><button id="os-tetris-new" style="margin-top:6px">Restart</button><div class="os-tetris-controls"><span></span><button data-tetris="rotate">↻</button><span></span><button data-tetris="left">◀</button><button data-tetris="down">▼</button><button data-tetris="right">▶</button></div><small>← → move · ↑ rotate · ↓ soft drop · Space hard drop · P pause</small></div></div>');
   const canvas=content.querySelector('#os-tetris-canvas'),ctx=canvas.getContext('2d'),cell=25;
   const clone=m=>m.map(row=>row.slice());
-  const spawn=()=>{const type=Math.floor(Math.random()*shapes.length);tetris.piece=clone(shapes[type]);tetris.x=Math.floor((W-tetris.piece[0].length)/2);tetris.y=0;if(collides(tetris.piece,tetris.x,tetris.y)){tetris.over=true;stopTetris()}};
+  const spawn=()=>{const type=Math.floor(Math.random()*shapes.length);tetris.pieceType=type;tetris.piece=clone(shapes[type]);tetris.x=Math.floor((W-tetris.piece[0].length)/2);tetris.y=0;if(collides(tetris.piece,tetris.x,tetris.y)){tetris.over=true;stopTetris()}};
   const collides=(m,x,y)=>m.some((row,dy)=>row.some((v,dx)=>v&&(x+dx<0||x+dx>=W||y+dy>=H||(y+dy>=0&&tetris.board[y+dy][x+dx]))));
   const draw=()=>{ctx.fillStyle='#101820';ctx.fillRect(0,0,canvas.width,canvas.height);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=tetris.board[y][x];if(v){ctx.fillStyle=colors[v-1];ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2)}}if(tetris.piece)tetris.piece.forEach((row,dy)=>row.forEach((v,dx)=>{if(v&&tetris.y+dy>=0){ctx.fillStyle=colors[tetris.pieceType];ctx.fillRect((tetris.x+dx)*cell+1,(tetris.y+dy)*cell+1,cell-2,cell-2)}}));ctx.strokeStyle='#263541';for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,H*cell);ctx.stroke()}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(W*cell,y*cell);ctx.stroke()}content.querySelector('#os-tetris-score').textContent=tetris.score;content.querySelector('#os-tetris-lines').textContent=tetris.lines};
   const lock=()=>{tetris.piece.forEach((row,dy)=>row.forEach((v,dx)=>{if(v&&tetris.y+dy>=0)tetris.board[tetris.y+dy][tetris.x+dx]=tetris.pieceType+1}));let kept=tetris.board.filter(row=>row.some(v=>!v));const cleared=H-kept.length;if(cleared){tetris.lines+=cleared;tetris.score+=[0,100,300,500,800][cleared]||cleared*200;while(kept.length<H)kept.unshift(Array(W).fill(0))}tetris.board=kept;spawn()};
@@ -1599,15 +1600,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   const key=e=>{if(!root.classList.contains('open')||!content.contains(e.target)&&e.target!==root)return;if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)){e.preventDefault();move(({ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop'})[e.key])}else if(e.key.toLowerCase()==='p')togglePause()};
   const togglePause=()=>{if(tetris.over)return;tetris.paused=!tetris.paused;content.querySelector('#os-tetris-pause').textContent=tetris.paused?'Resume':'Pause';draw()};
   content.querySelector('#os-tetris-pause').onclick=togglePause;content.querySelector('#os-tetris-new').onclick=newTetris;content.querySelectorAll('[data-tetris]').forEach(b=>b.onclick=()=>move(b.dataset.tetris));
-  root.addEventListener('keydown',key);
-  tetris.pieceType=0;spawn();draw();tetrisTimer=setInterval(tick,650);
+  root.onkeydown=key;
+  spawn();draw();tetrisTimer=setInterval(tick,650);
  }
  root.querySelector('#os-fullscreen').addEventListener('click',()=>{const full=root.classList.toggle('fullscreen');root.querySelector('#os-fullscreen').textContent=full?'⛶ Windowed':'⛶ Full screen'});
  root.addEventListener('click',e=>{
   const user=e.target.closest('[data-os-user]');if(user){login(user.dataset.osUser);return}
   const launch=e.target.closest('[data-os-app]');if(launch){app(launch.dataset.osApp);return}
   if(e.target.closest('#os-start')){startMenu.style.display=startMenu.style.display==='block'?'none':'block';return}
-  if(e.target.closest('#os-window-close')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none';return}
+  if(e.target.closest('#os-window-close')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none';return}
   if(e.target.closest('#os-logoff')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
   if(e.target.closest('#os-shutdown')){close();return}
   const calc=e.target.closest('[data-calc]');if(calc){const input=content.querySelector('#os-calc'),k=calc.dataset.calc;try{if(k==='C')input.value='0';else if(k==='=')input.value=String(Function('return ('+input.value.replace(/[÷×−]/g,c=>({'÷':'/','×':'*','−':'-'}[c]))+')')());else input.value=input.value==='0'?k:input.value+k}catch{input.value='Error'}}
