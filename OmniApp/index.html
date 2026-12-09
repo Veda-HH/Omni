@@ -1146,7 +1146,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  const ALLOWED_EMAILS=['setless04@gmail.com','bakunasjae@gmail.com'];
   let pendingEmail='';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- let user=null,workspaceId=null,remoteVersion=0,remoteReady=false,remoteDirty=false,remoteTimer=null,channel=null,lastCursorSent=0;const remoteCursors=new Map();
+ let user=null,workspaceId=null,remoteVersion=0,remoteReady=false,remoteDirty=false,remoteTimer=null,channel=null,lastCursorSent=0,remoteSaving=false,editSeq=0,remoteBase=null;const remoteCursors=new Map();
  document.body.insertAdjacentHTML('beforeend',`
  <div id="omni-gate"><div class="og-card"><h1>omni<span style="color:#ff8b62">.</span></h1>
  <p>Your private workspace. Sign in to continue.</p>
@@ -1179,6 +1179,10 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(!data.user){say('No user session was returned. Please request another code.');return}
   await enter(data.user);
  }
+ function showHistory(rows){historyCount.textContent=String(rows.length);historyList.replaceChildren();if(!rows.length){historyList.textContent='No saved updates yet.';return}rows.forEach(row=>{const item=document.createElement('div');item.className='omni-history-item';const em=(row.updated_by_email||'').toLowerCase();const who=em==='setless04@gmail.com'?'Veda':em==='bakunasjae@gmail.com'?'Psych':(em.split('@')[0]||'Teammate');item.innerHTML='<b></b><small></small>';item.querySelector('b').textContent='v'+row.version+' · '+who;item.querySelector('small').textContent=new Date(row.created_at).toLocaleString();historyList.appendChild(item)})}
+ async function refreshHistory(){if(!workspaceId)return;const {data,error}=await client.from('board_history').select('id,version,updated_by_email,created_at').eq('workspace_id',workspaceId).order('created_at',{ascending:false}).limit(30);if(error){historyList.textContent='History unavailable: '+error.message;return}showHistory(data||[])}
+ $('#omni-history-toggle').addEventListener('click',()=>{historyPanel.hidden=!historyPanel.hidden});$('#omni-history-close').addEventListener('click',()=>historyPanel.hidden=true);
+ function mergeSnapshots(base,local,remote){const stable=v=>JSON.stringify(v??null),conflicts=[];const mergeItems=()=>{const A=new Map((base?.items||[]).map(x=>[x.id,x])),L=new Map((local?.items||[]).map(x=>[x.id,x])),R=new Map((remote?.items||[]).map(x=>[x.id,x])),out=[];for(const id of new Set([...A.keys(),...L.keys(),...R.keys()])){const a=A.get(id),l=L.get(id),r=R.get(id),lc=stable(l)!==stable(a),rc=stable(r)!==stable(a);if(lc&&rc&&stable(l)!==stable(r)){conflicts.push('item '+id);if(l!==undefined)out.push(l)}else{const v=lc?l:r;if(v!==undefined)out.push(v)}}return out};const B={};for(const k of new Set([...Object.keys(base?.B||{}),...Object.keys(local?.B||{}),...Object.keys(remote?.B||{})])){const a=base?.B?.[k],l=local?.B?.[k],r=remote?.B?.[k],lc=stable(l)!==stable(a),rc=stable(r)!==stable(a);if(lc&&rc&&stable(l)!==stable(r)){conflicts.push('setting '+k);B[k]=l}else B[k]=lc?l:r}const links=new Map();[...(remote?.LK||[]),...(local?.LK||[])].forEach(x=>links.set(stable(x),x));return{data:{items:mergeItems(),LK:[...links.values()],B,uid:Math.max(local?.uid||0,remote?.uid||0)},conflicts}}
  async function enter(authUser){
   user=authUser;
   if(!ALLOWED_EMAILS.includes((user.email||'').toLowerCase())){await client.auth.signOut();user=null;say('This account is not authorized for this Omni workspace.');return}
@@ -1190,7 +1194,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   workspaceId=members[0].workspace_id||bootId;
   const {data:board,error:boardError}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
   if(boardError||!board){say('Could not load the shared board: '+(boardError?.message||'No board record'));return}
-  remoteVersion=Number(board.version);
+  remoteVersion=Number(board.version);remoteBase=board.data;
   if(board.data&&Array.isArray(board.data.items)){
    load(board.data);
   }else{
@@ -1204,12 +1208,12 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    load(initial);
   }
   remoteDirty=false;remoteReady=true;
-  gate.hidden=true;syncBox.hidden=false;status('Connected · synced');
+  gate.hidden=true;syncBox.hidden=false;status('Connected · synced');await refreshHistory();
   if(channel)await client.removeChannel(channel);
-  channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
+  channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'board_history',filter:'workspace_id=eq.'+workspaceId},()=>refreshHistory()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
    const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
-   if(remoteDirty){status('Update conflict · your edits are not saved');reloadBtn.hidden=false;return}
-   if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);status('Connected · latest received')}
+   if(remoteDirty){const merged=mergeSnapshots(remoteBase,dump(),next.data);if(merged.conflicts.length){status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;return}load(merged.data);remoteVersion=Number(next.version);remoteBase=next.data;status('Merging simultaneous edits…');omniRemoteSave();return}
+   if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);remoteBase=next.data;status('Connected · latest received')}
   }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()});renderOnlineUsers()}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
  }
 
@@ -1220,21 +1224,12 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  view.addEventListener('pointerleave',()=>{if(remoteReady&&channel)channel.send({type:'broadcast',event:'cursor-leave',payload:{userId:user.id}})});
  setInterval(()=>{for(const [id,node] of remoteCursors){if(Date.now()-Number(node.dataset.seen||0)>7000)removeRemoteCursor(id)}},2500);
 
- omniRemoteSave=()=>{
-  if(!remoteReady||!workspaceId||!user)return;
-  remoteDirty=true;status('Saving…');clearTimeout(remoteTimer);
-  remoteTimer=setTimeout(async()=>{
-   const snapshot=dump();
-   const {data,error}=await client.from('board_states').update({data:snapshot,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();
-   if(error){status('Save failed · local copy retained');console.error('Omni save failed',error);return}
-   if(!data){status('Update conflict · your edits are not saved');reloadBtn.hidden=false;return}
-   remoteVersion=Number(data.version);remoteDirty=false;status('Connected · saved');reloadBtn.hidden=true;
-  },500);
- };
+ omniRemoteSave=()=>{if(!remoteReady||!workspaceId||!user)return;remoteDirty=true;editSeq++;status('Saving…');clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,700)};
+ async function runRemoteSave(){if(!remoteReady||!remoteDirty)return;if(remoteSaving){return}remoteSaving=true;const seq=editSeq,snapshot=dump();const {data,error}=await client.from('board_states').update({data:snapshot,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();remoteSaving=false;if(error){status('Save failed · local copy retained');console.error('Omni save failed',error);return}if(!data){const latest=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();if(latest.error){status('Could not reconcile latest board');reloadBtn.hidden=false;return}const merged=mergeSnapshots(remoteBase,snapshot,latest.data.data);if(merged.conflicts.length){status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;return}load(merged.data);remoteVersion=Number(latest.data.version);remoteBase=latest.data.data;remoteDirty=true;editSeq++;remoteTimer=setTimeout(runRemoteSave,180);return}remoteVersion=Number(data.version);remoteBase=snapshot;if(editSeq===seq){remoteDirty=false;status('Connected · saved');reloadBtn.hidden=true}else{remoteDirty=true;remoteTimer=setTimeout(runRemoteSave,180)}}
  reloadBtn.addEventListener('click',async()=>{
   const {data,error}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
   if(error){status('Could not load latest board');return}
-  clearTimeout(remoteTimer);remoteVersion=Number(data.version);remoteDirty=false;
+  clearTimeout(remoteTimer);remoteVersion=Number(data.version);remoteBase=data.data;remoteDirty=false;
   if(data.data&&Array.isArray(data.data.items))load(data.data);
   reloadBtn.hidden=true;status('Connected · latest loaded');
  });
@@ -1242,7 +1237,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  resendBtn.addEventListener('click',sendCode);
  verifyBtn.addEventListener('click',verifyCode);
  code.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode()});
- document.querySelector('#omni-signout').addEventListener('click',async()=>{remoteReady=false;clearTimeout(remoteTimer);if(channel)await client.removeChannel(channel);await client.auth.signOut();user=null;workspaceId=null;remoteDirty=false;syncBox.hidden=true;gate.hidden=false;say('Signed out. Your browser backup remains on this device.')});
+ document.querySelector('#omni-signout').addEventListener('click',async()=>{remoteReady=false;clearTimeout(remoteTimer);remoteDirty=false;remoteSaving=false;remoteBase=null;historyPanel.hidden=true;if(channel)await client.removeChannel(channel);await client.auth.signOut();user=null;workspaceId=null;remoteDirty=false;syncBox.hidden=true;gate.hidden=false;say('Signed out. Your browser backup remains on this device.')});
  client.auth.getSession().then(({data,error})=>{if(error){say(error.message);return}if(data.session)enter(data.session.user)});
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&!gate.hidden){remoteReady=false;syncBox.hidden=true;gate.hidden=false}});
 })();
