@@ -307,3 +307,13 @@ When working on this app:
 - [ ] Persist per-account desktop files, settings, and app state; current OS session is a first-pass local simulation and does not yet save files remotely.
 
 **Implementation note:** Omni OS currently opens as a full-screen interactive desktop overlay when using a desk in 3D. The physical PC hardware is rendered on every desk automatically, including previously saved desks. The operating system is a shared design across all desk PCs; each login is a separate profile selection, but persistent per-user storage and direct Supabase integration remain future work.
+
+
+## Omni OS follow-up — windowed monitor and games
+- [x] Move the Enter 2D / Back to 2D control lower so it no longer overlaps the top-right controls.
+- [x] Make Omni OS open as a centered, windowed monitor view instead of taking over the full screen.
+- [x] Add an explicit Full screen / Windowed toggle in the bottom-right area of the computer display.
+- [x] Rework Minesweeper: safe first click, adjacent-number calculation, empty-cell flood reveal, flagging, loss/win states, and restart.
+- [x] Add Tetris with rotation, movement, soft/hard drop, line clearing, scoring, pause, restart, and touch controls.
+- [ ] Browser-test the monitor window/fullscreen toggle at desktop and mobile sizes.
+- [ ] Browser-test Minesweeper (first-click safety, flood reveal, flags, win/loss, restart) and Tetris (keyboard/touch controls, rotation, line clearing, pause, game over, restart).
