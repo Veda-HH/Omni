@@ -280,6 +280,55 @@ td.fx{color:var(--ac);font-weight:700}
 #omni-sync button{border:0;border-radius:6px;padding:4px 7px;background:var(--ac);color:#fff;cursor:pointer}
 
 #omni-sync{position:fixed;z-index:20;top:calc(8px + env(safe-area-inset-top,0px));right:8px;display:flex;gap:7px;align-items:center;padding:7px 10px;background:var(--ui);border:1px solid var(--bd);border-radius:12px;color:var(--tx);box-shadow:0 5px 18px #0002;font:12px system-ui}#omni-sync button{border:1px solid var(--bd);background:var(--bg);color:inherit;border-radius:7px;padding:4px 7px;cursor:pointer}#omni-history{position:fixed;z-index:21;right:8px;top:56px;width:min(310px,calc(100vw - 16px));max-height:55vh;overflow:auto;background:var(--ui);color:var(--tx);border:1px solid var(--bd);border-radius:13px;padding:10px;box-shadow:0 12px 35px #0003;font:12px system-ui}#omni-history header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#omni-history header button{border:0;background:none;color:inherit;font-size:18px;cursor:pointer}#omni-history-list{display:flex;flex-direction:column;gap:6px}.omni-history-item{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:8px;background:var(--bg)}.omni-history-item small{opacity:.65}#omni-history-count{display:inline-block;min-width:17px;text-align:center;border-radius:10px;background:var(--ac);color:#fff;padding:1px 4px}
+
+/* Mobile layout and touch support */
+@media(max-width:700px){
+ html,body{height:100%;height:100dvh;min-height:100dvh;overflow:hidden}
+ #top{top:calc(6px + env(safe-area-inset-top,0px));left:6px;right:6px;gap:5px;flex-wrap:wrap;align-items:center}
+ #top .logo{font-size:16px;padding:6px 9px}
+ #bt{display:none!important}
+ #bset{padding:7px 9px;font-size:12px}
+ #go3{display:none!important}
+ #omni-online{margin-left:auto;max-width:calc(100vw - 120px);font-size:11px;padding:5px 7px}
+ #omni-online-label{white-space:nowrap}
+ #omni-online-list .online-avatar{width:19px;height:19px}
+ #tools{top:auto;bottom:calc(7px + env(safe-area-inset-bottom,0px));left:7px;right:7px;width:auto;max-width:none;transform:none;display:flex;flex-direction:row;align-items:stretch;gap:4px;padding:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;z-index:15}
+ #tools::-webkit-scrollbar{display:none}
+ #tools .g{flex:0 0 54px;width:54px;height:52px;min-width:54px;border-radius:10px;font-size:9px}
+ #tools .g .gi{font-size:19px}
+ #tools .g .gl{display:none}
+ #tools .g u{display:none}
+ #zoom{right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));padding:3px;gap:2px}
+ #zoom button{width:38px;height:38px;font-size:20px}
+ #zl{min-width:42px;font-size:11px}
+ #hint2d{display:none!important}
+ #fly{left:8px!important;right:8px!important;top:auto!important;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:58dvh;overflow:auto}
+ #fly .eg{width:100%;grid-template-columns:repeat(7,minmax(0,1fr))}
+ #fly .bgs{width:100%}
+ #props{left:7px;right:7px;top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-height:58dvh;border-radius:16px;padding:14px;z-index:16}
+ #ctx{left:7px;right:7px;bottom:calc(72px + env(safe-area-inset-bottom,0px));top:auto;transform:none;max-width:calc(100vw - 14px);overflow-x:auto;white-space:nowrap}
+ #omni-sync{top:calc(53px + env(safe-area-inset-top,0px));left:7px;right:7px;width:max-content;max-width:calc(100vw - 14px);font-size:11px;padding:5px 7px}
+ #omni-history{top:calc(90px + env(safe-area-inset-top,0px));right:7px;left:7px;width:auto;max-height:42dvh}
+ #pbar{left:7px;right:7px;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:none;max-width:calc(100vw - 14px);flex-wrap:wrap}
+ #insp{left:7px;right:7px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:auto;max-height:58dvh}
+ #bp{left:7px;right:7px;top:calc(58px + env(safe-area-inset-top,0px));width:auto;max-height:55dvh;overflow:auto}
+ #ed{top:50%;width:calc(100vw - 24px);max-height:80dvh}
+ #ed textarea{min-height:120px}
+ #toast{max-width:calc(100vw - 24px);left:12px;right:12px;bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+ #view{inset:0;touch-action:none}
+ .it [contenteditable=true]{-webkit-user-select:text;user-select:text}
+ .it button,.it input,.it select,.it textarea{font-size:16px}
+ .sbar{bottom:-44px;max-width:calc(100vw - 20px);overflow-x:auto}
+ .cp{width:20px;height:20px;margin:-10px 0 0 -10px}
+ .rh{width:14px;height:14px;margin:-7px 0 0 -7px}
+ .ab{width:30px;height:30px}
+}
+@media(max-width:380px){
+ #bset{font-size:11px;padding:6px 7px}
+ #omni-online{font-size:10px}
+ #tools .g{flex-basis:48px;min-width:48px}
+}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;700&display=swap"></head><body>
 <div id="view"><div id="world"></div></div>
 <canvas id="gl"></canvas>
@@ -1240,6 +1289,38 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  document.querySelector('#omni-signout').addEventListener('click',async()=>{remoteReady=false;clearTimeout(remoteTimer);remoteDirty=false;remoteSaving=false;remoteBase=null;historyPanel.hidden=true;if(channel)await client.removeChannel(channel);await client.auth.signOut();user=null;workspaceId=null;remoteDirty=false;syncBox.hidden=true;gate.hidden=false;say('Signed out. Your browser backup remains on this device.')});
  client.auth.getSession().then(({data,error})=>{if(error){say(error.message);return}if(data.session)enter(data.session.user)});
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&!gate.hidden){remoteReady=false;syncBox.hidden=true;gate.hidden=false}});
+})();
+
+
+/* Two-finger pinch zoom for touch screens. A two-finger gesture takes priority
+   over an in-progress single-pointer pan/drag, without changing board data. */
+(()=>{
+ const active=new Map();let pinch=null;
+ const point=e=>({x:e.clientX,y:e.clientY});
+ view.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch')return;
+  active.set(e.pointerId,point(e));
+  if(active.size===2){
+   const a=[...active.values()],cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
+   pinch={distance:Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y)||1,cx,cy};
+   drag=null;
+   e.preventDefault();e.stopImmediatePropagation();
+  }
+ },{capture:true,passive:false});
+ view.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'||!active.has(e.pointerId))return;
+  active.set(e.pointerId,point(e));
+  if(pinch&&active.size>=2){
+   const a=[...active.values()],cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
+   const distance=Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y)||1;
+   zoomAt(cx,cy,distance/pinch.distance);
+   pinch={distance,cx,cy};
+   e.preventDefault();e.stopImmediatePropagation();
+  }
+ },{capture:true,passive:false});
+ const finish=e=>{if(e.pointerType!=='touch')return;active.delete(e.pointerId);if(active.size<2)pinch=null};
+ view.addEventListener('pointerup',finish,{capture:true});
+ view.addEventListener('pointercancel',finish,{capture:true});
 })();
 
 </script></body></html>
