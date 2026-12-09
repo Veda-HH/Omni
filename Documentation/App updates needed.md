@@ -340,3 +340,11 @@ When working on this app:
 - [x] Raise the seated player position and eye height so the camera is closer to monitor level.
 - [x] Apply a slight camera zoom when Omni OS opens from the physical monitor, and restore the normal field of view when Omni OS closes.
 - [ ] Browser-test the Widgets flyout launch, irregular building footprints at different zoom levels, chair sitting/standing and monitor eye line, monitor click zoom, and zoom reset after OS close.
+
+
+## Magic Building 2D polygon fill correction (2026-12-09)
+
+- [x] Screenshot review showed the fill layer was still rendering as a rectangle outside the irregular building footprint.
+- [x] Removed the separate clipped HTML fill layer and moved both fill and outline into the same SVG polygon, ensuring the fill follows the exact building shape.
+- [x] Explicitly force the Magic Building item's own background to remain transparent.
+- [ ] Browser-test irregular/concave footprints, saved existing buildings, selection handles, and resize/edit behavior.
