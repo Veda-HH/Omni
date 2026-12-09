@@ -277,3 +277,10 @@ When working on this app:
 - [ ] Browser-test sitting/standing, chair targeting, previews while moving the crosshair, wall-mounted previews, surface highlighting, bucket colors, per-wall wallpaper, and persistence after reload.
 
 **Implementation note:** placement previews are first-pass translucent geometry approximations rather than exact replicas of every final model. The existing confirmation click / mobile Place action remains the commit step. Surface highlighting uses the targeted mesh outline; angled wall collision and real-world browser interaction still require testing.
+
+
+## Magic Building surface targeting and 2D return control (2026-12-09)
+
+- [x] Fix Bucket/Wall Color surface raycasting so Magic Building floor, ceiling, and wall meshes are tested directly as surface targets rather than being occluded by unrelated child meshes.
+- [x] Keep the 2D return button visible in 3D mode by pinning it to the top-right with a higher stacking order, clear of the Magic Building toolbar.
+- [ ] Browser-test floor and ceiling highlighting/color application and the 2D return control.
