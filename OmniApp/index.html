@@ -1388,13 +1388,13 @@ function positionOmniOnMonitor(){
  if(!root||!root.classList.contains('open')||!mesh||!R||!cam){if(root)root.style.transform='translate(-200vw,-200vh)';return}
  mesh.updateWorldMatrix(true,false);cam.updateMatrixWorld();
  const w=940,h=580,eps=.003;
- const pts=[[-.47,.29,-.137-eps],[.47,.29,-.137-eps],[.47,-.29,-.137-eps],[-.47,-.29,-.137-eps]].map(([x,y,z])=>{const v=new THREE.Vector3(x,y,z).applyMatrix4(mesh.matrixWorld).project(cam);return {x:(v.x*.5+.5)*innerWidth,y:(-.5*v.y+.5)*innerHeight,z:v.z}});
+ const pts=[[-.47,.29,eps],[.47,.29,eps],[.47,-.29,eps],[-.47,-.29,eps]].map(([x,y,z])=>{const v=new THREE.Vector3(x,y,z).applyMatrix4(mesh.matrixWorld).project(cam);return {x:(v.x*.5+.5)*innerWidth,y:(-.5*v.y+.5)*innerHeight,z:v.z}});
  if(pts.some(p=>p.z<-1||p.z>1)||pts.every(p=>p.x<0)||pts.every(p=>p.x>innerWidth)||pts.every(p=>p.y<0)||pts.every(p=>p.y>innerHeight)){root.style.transform='translate(-200vw,-200vh)';return}
  const src=[[0,0],[w,0],[w,h],[0,h]],A=[],B=[];
  for(let i=0;i<4;i++){const [x,y]=src[i],{x:u,y:v}=pts[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
  for(let i=0;i<8;i++){let pivot=i;for(let j=i+1;j<8;j++)if(Math.abs(A[j][i])>Math.abs(A[pivot][i]))pivot=j;[A[i],A[pivot]]=[A[pivot],A[i]];[B[i],B[pivot]]=[B[pivot],B[i]];const d=A[i][i];if(Math.abs(d)<1e-9)return;for(let k=i;k<8;k++)A[i][k]/=d;B[i]/=d;for(let j=0;j<8;j++)if(j!==i){const q=A[j][i];for(let k=i;k<8;k++)A[j][k]-=q*A[i][k];B[j]-=q*B[i]}}
  const [a,b,c,d,e,g,q,r]=B;
- root.style.transform='matrix3d('+[a/w,d/w,0,q/w,b/h,e/h,0,r/h,0,0,1,0,c,g,0,1].join(',')+')';
+ root.style.transform='matrix3d('+[a,d,0,q,b,e,0,r,0,0,1,0,c,g,0,1].join(',')+')';
 }
 function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.05,(t-last)/1000);last=t;
  const cr=!!keys.KeyC,sh=!!(keys.ShiftLeft||keys.ShiftRight),sp=(P.fly?11:cr?2.4:sh?9:5)*dt;
