@@ -3,13 +3,13 @@
 ## 2026-12-09 collaboration and persistence update
 
 - [x] Verified the live database currently contains one workspace, one owner membership, and one non-empty shared board record. The board record was at version 4 and contained 7 items at the time of verification.
-- [x] Applied an Auth signup-trigger update allowing only `setless04@gmail.com` and `bakunasjay@gmail.com`; all other email addresses remain blocked.
+- [x] Applied an Auth signup-trigger update allowing only `setless04@gmail.com` and `bakunasjae@gmail.com`; all other email addresses remain blocked.
 - [x] Applied `public.join_omni_workspace()`, which checks the authenticated email against that allowlist, locates the workspace owned by `setless04@gmail.com`, and adds the approved second user as a member.
 - [x] Updated the login gate to accept either approved email and use the 8-digit email OTP.
 - [x] Added Supabase Realtime Broadcast cursor messages, remote cursor labels, and presence tracking to the app source.
 - [ ] Verify the new Cloudflare production build completes.
 - [ ] Test live cursors in two separate browsers/devices.
-- [ ] Have `bakunasjay@gmail.com` request an 8-digit code, sign in, and confirm membership and shared-board access.
+- [ ] Have `bakunasjae@gmail.com` request an 8-digit code, sign in, and confirm membership and shared-board access.
 - [ ] Test a board edit from each account, refresh both sessions, and confirm the saved board persists.
 - [x] Added the applied allowlisted-member/join SQL as tracked migration `supabase/migrations/20261209062000_allowlisted_member_join.sql`.
 
@@ -62,7 +62,7 @@ This is the living checklist of changes required to turn the current HTML Omni b
 ### 3. Accounts and privacy
 
 - [x] Added password-based sign-in/sign-up for the initial owner account. Psych account invitation/onboarding is not implemented yet.
-- [x] Auth signup is currently restricted by a database trigger to the initial owner email; RLS restricts data to workspace members. Extend the allowlist only as part of the secure Psych invitation implementation.
+- [x] Auth signup and `join_omni_workspace()` are restricted by database-side allowlists to `setless04@gmail.com` and `bakunasjae@gmail.com`; RLS restricts data to workspace members.
 - [ ] Enforce access rules in the database itself (for example, row-level security), not only by hiding UI or checking permissions in browser JavaScript.
 - [x] Only the Supabase publishable client key is in browser code; no service-role key is included.
 - [ ] Use only the public client key in the browser, with strict database policies. Never put a service-role/admin key in client-side code.
@@ -151,3 +151,5 @@ When working on this app:
 ## Claude handoff
 
 - [x] Added `Documentation/Claude Handoff - Omni collaboration.md` with the current architecture, account rules, persistence behavior, Realtime cursors/presence, deployment workflow, known limitations, and end-to-end acceptance tests. Claude should read this before making further changes.
+
+- [x] Updated the approved second account from `bakunasjay@gmail.com` to `bakunasjae@gmail.com` in the frontend and Supabase Auth/join authorization; tracked migration: `supabase/migrations/20261209090000_update_omni_member_email.sql`.
