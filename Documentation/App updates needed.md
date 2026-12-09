@@ -124,3 +124,10 @@ When working on this app:
 - **Initial users:** Veda and Psych, with invited users potentially supported later.
 - **Immediate priority:** Level 1 only. Self-hosting and offline/local-network operation are later goals.
 - **Not done yet:** No hosting project or authentication accounts have been created. The database schema and security foundation exist, but no workspace or board data has been provisioned and the HTML app is not yet connected to Supabase. Live sync is not implemented.
+
+
+## Authentication update — email OTP
+- [x] Replace password sign-in and signup buttons with email one-time-code flow in OmniApp.
+- [ ] In Supabase Dashboard, change the **Magic Link** email template to display `{{ .Token }}` (and remove `{{ .ConfirmationURL }}`) so Supabase sends a numeric code rather than a clickable link.
+- [ ] Test first-time owner account verification and subsequent OTP sign-ins.
+- [ ] Build secure invite/onboarding flow for Psych before expanding beyond the initial owner account.
