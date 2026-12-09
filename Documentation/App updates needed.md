@@ -164,3 +164,12 @@ When working on this app:
 - [x] Add background state to the normal shared board save/load path; background changes are part of `B` and should now propagate with board updates.
 - [ ] Verify the behavior in two separate authenticated browsers: cursor-only movement causes no board save, simultaneous edits to different items merge, same-item conflicts remain visible, history appears for both users, cursor skins are visible remotely, and background color/grid changes sync.
 - [ ] Confirm Cloudflare production deployment succeeds and test the deployed app.
+
+
+## Mobile compatibility update (2026-12-09)
+- [x] Add a responsive mobile layout for the board controls, tool dock, zoom controls, properties panel, flyout menus, sync status, and edit dialogs.
+- [x] Respect mobile safe-area insets and dynamic viewport height.
+- [x] Add two-finger pinch-to-zoom on the board; keep ordinary one-finger pointer interactions available for selecting, moving, drawing, and panning.
+- [ ] Test on a real iPhone Safari and Android Chrome device, including sign-in, editing, text entry, tool menus, board settings, and two-user sync.
+- [ ] Verify the new Cloudflare production deployment.
+- [ ] Assess whether a dedicated touch interface for 3D mode is worth implementing; 3D mode is currently hidden on narrow screens because its controls are keyboard/mouse-oriented.
