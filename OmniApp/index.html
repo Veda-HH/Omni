@@ -1589,8 +1589,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;b.addEventListener('click',()=>reveal(i));b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i)});let hold=null;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')hold=setTimeout(()=>{toggleFlag(i);hold=null},420)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(hold){clearTimeout(hold);hold=null}}))});
   content.querySelector('#os-ms-new').onclick=newMines;draw();
  }
- let tetris=null,tetrisTimer=null;
- function stopTetris(){if(tetrisTimer){clearInterval(tetrisTimer);tetrisTimer=null}}
+ let tetris=null,tetrisTimer=null,tetrisKeyHandler=null;
+ function stopTetris(){if(tetrisTimer){clearInterval(tetrisTimer);tetrisTimer=null}if(tetrisKeyHandler){document.removeEventListener('keydown',tetrisKeyHandler,true);tetrisKeyHandler=null}}
  function newTetris(){
   stopTetris();
   const W=10,H=20,shapes=[
@@ -1616,7 +1616,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   const togglePause=()=>{if(tetris.over)return;tetris.paused=!tetris.paused;content.querySelector('#os-tetris-pause').textContent=tetris.paused?'Resume':'Pause';draw()};
   content.querySelector('#os-tetris-pause').onclick=togglePause;content.querySelector('#os-tetris-new').onclick=newTetris;content.querySelectorAll('[data-tetris]').forEach(b=>b.onclick=()=>move(b.dataset.tetris));
-  document.addEventListener('keydown',key,true);
+  tetrisKeyHandler=key;document.addEventListener('keydown',tetrisKeyHandler,true);
   canvas.focus({preventScroll:true});
   spawn();draw();tetrisTimer=setInterval(tick,650);
  }
