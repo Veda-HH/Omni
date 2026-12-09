@@ -63,7 +63,7 @@ Do not persist cursor coordinates in `board_states`.
 
 The app currently has an explicit allowlist:
 - `setless04@gmail.com` — workspace owner.
-- `bakunasjay@gmail.com` — approved member.
+- `bakunasjae@gmail.com` — approved member.
 
 Registration is intentionally closed to everyone else. There is also a database Auth trigger enforcing the allowlist; this must not be replaced with frontend-only checks.
 
@@ -164,7 +164,7 @@ Before marking the collaboration work complete, test all of the following:
 
 ### Accounts
 - [ ] Owner can request and verify an 8-digit OTP.
-- [ ] `bakunasjay@gmail.com` can request and verify an 8-digit OTP.
+- [ ] `bakunasjae@gmail.com` can request and verify an 8-digit OTP.
 - [ ] Both accounts join the same workspace.
 - [ ] Any unapproved email is rejected by the database Auth trigger and cannot access workspace data.
 - [ ] Owner/member roles are correct.
@@ -198,7 +198,8 @@ Before marking the collaboration work complete, test all of the following:
 - `supabase/migrations/20261208101800_omni_workspace_board_foundation.sql` — workspace, membership, board tables, RLS, and realtime publication.
 - `supabase/migrations/20261208102500_harden_board_metadata_function.sql` — hardened board metadata trigger function.
 - `supabase/migrations/20261208164000_secure_owner_bootstrap_and_signup.sql` — original first-owner bootstrap and initial signup restriction.
-- `supabase/migrations/20261209062000_allowlisted_member_join.sql` — approved second member and join function.
+- `supabase/migrations/20261209062000_allowlisted_member_join.sql` — original approved second member and join function.
+- `supabase/migrations/20261209090000_update_omni_member_email.sql` — updates the approved second account to `bakunasjae@gmail.com` in the Auth trigger and join function.
 - `Documentation/App updates needed.md` — living product/implementation checklist.
 
 ## 10. Please do not assume these things are finished
