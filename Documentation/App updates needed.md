@@ -260,6 +260,7 @@ When working on this app:
 - [x] Give the furniture options distinct simple 3D models.
 - [x] Replace the single Wall Color action with a submenu containing Bucket and preset wallpaper finishes.
 - [x] Make Bucket apply the selected color to the wall, ceiling, or floor surface targeted by the crosshair.
+- [x] Store perimeter wall paint separately by wall segment, so one wall can be recolored without changing the others.
 - [x] Add procedural Brick, Wood Panel, Stripes, Tile, and Plain wall finishes.
 - [ ] Browser-test doorway clearance from both directions, all furniture placements, paint-bucket targeting for walls/ceiling/floor, wallpaper appearance, and persistence after reload.
 
