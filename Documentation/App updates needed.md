@@ -57,7 +57,7 @@ This is the living checklist of changes required to turn the current HTML Omni b
 - [ ] Avoid infinite save/notification loops: applying a remote update must not immediately be treated as a new local edit and written back again.
 - [x] Added optimistic version checks to whole-board updates. A detected conflict is not overwritten silently; the app displays a Load latest action. Automatic merge is not implemented.
 - [ ] Show a useful connection/sync status, including when the app is offline, reconnecting, or unable to save.
-- [ ] Retry or safely queue appropriate saves after a temporary connection failure, without claiming a save succeeded before the database confirms it.
+- [x] Retry temporary network/server save failures with bounded exponential backoff; resume pending saves when the browser reconnects, while retaining the local recovery copy and not claiming success before database confirmation.
 
 ### 3. Accounts and privacy
 
@@ -369,3 +369,18 @@ When working on this app:
 - [x] Replaced the guessed doorway clearance with an explicit hardcoded wall termination at the outside edges of the doorframe jambs.
 - [x] Boundary is tied directly to the visible frame geometry: jamb centers at +/-0.90 units with 0.09-unit width, so wall segments terminate at +/-0.945 units from the door center along the wall.
 - [ ] Browser-test existing and newly placed doors on all wall orientations; verify wall ends meet the frame without poking through and player can still pass.
+
+
+## Collaboration and mobile completion pass (2026-12-09)
+
+- [x] Apply the shared-history trigger hardening migration in Supabase; verified that `capture_board_history()` is no longer executable by `anon` or `authenticated` clients.
+- [x] Align the tracked migration filename with the applied Supabase migration version so Git and database migration history match.
+- [x] Add bounded exponential retry for temporary remote-save failures and retry pending saves when the browser reports that it is back online.
+- [x] Confirm the production board currently has one populated shared snapshot and 46 history rows at the time of inspection; latest observed board version: 349.
+- [x] Confirm the current Cloudflare Worker has a 100% deployment created after the latest pre-retry code commit.
+- [ ] Verify real two-account collaboration: presence, cursors, merge behavior, conflicts, history refresh, and background sync.
+- [ ] Test mobile 2D pinch/board controls and mobile 3D movement/look/actions on real iPhone Safari and Android Chrome devices.
+- [ ] Verify the newly added retry behavior in a browser by temporarily disconnecting/reconnecting the network and confirming the sync status only reports saved after server confirmation.
+- [ ] Deploy and browser-test the retry update after GitHub validation completes.
+
+**Known limitation:** live cursor broadcasting is currently gated to 2D board mode. Mobile 3D controls are implemented in source but still require real-device testing. The Supabase security advisor continues to warn about the intentionally authenticated, allowlist-restricted `join_omni_workspace()` function and the owner-only bootstrap function; neither warning is evidence of an unrestricted public signup path.
