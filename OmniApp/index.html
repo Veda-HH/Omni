@@ -369,6 +369,9 @@ td.fx{color:var(--ac);font-weight:700}
 #mb-actions button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:9px;padding:9px 13px;cursor:pointer}
 #mb-actions .primary{background:var(--ac);color:white;border-color:var(--ac)}
 .mb-preview{background:rgba(14,124,102,.10);border:2px solid var(--ac);clip-path:polygon(var(--mb-poly));}
+
+#mb-mobile-launch{display:none}
+@media(max-width:700px){#mb-mobile-launch{display:block;position:fixed;z-index:8;left:66px;top:calc(66px + env(safe-area-inset-top,0px));border:1px solid var(--bd);border-radius:12px;background:var(--ui);color:var(--tx);font:700 12px system-ui,sans-serif;padding:10px 12px;box-shadow:0 4px 16px #0002}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;700&display=swap"></head><body>
 <div id="view"><div id="world"></div></div>
 <canvas id="gl"></canvas>
@@ -392,7 +395,7 @@ td.fx{color:var(--ac);font-weight:700}
  <div class="pill" id="sws"></div>
  <button class="pill" id="bset">⚙ Board</button><button id="go3">Enter 3D</button><div class="pill" id="omni-online" aria-live="polite"><span class="online-dot"></span><span id="omni-online-label">1 online</span><div id="omni-online-list"></div></div>
 </div>
-<div id="tools" class="pill"></div>
+<div id="tools" class="pill"></div><button id="mb-mobile-launch" type="button" aria-label="Open Magic Building">🏠 Magic Building</button>
 <div id="zoom" class="pill"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button></div>
 <div id="hint2d">Scroll to zoom · drag the canvas to pan · drag the orange dots on an item’s sides to connect · drag any edge to resize</div>
 <div id="ctx" class="pill"></div><div id="hud" class="pill">WASD move · mouse look · Space jump (double-tap to fly) · Shift sprint / descend · C crouch · V third person · E edit what you’re looking at · Q drop a sticky · Esc frees cursor</div>
@@ -1188,6 +1191,7 @@ px=innerWidth/2;py=innerHeight/2;sync();apply();commit();
 
 /* Magic Building: persistent 40-point footprint editor. */
 let mbDraft=null,mbDrag=-1;
+document.querySelector('#mb-mobile-launch')?.addEventListener('click',()=>openMagicBuilding());
 function mbDefaultPoints(){const p=[];for(let i=0;i<10;i++)p.push([i*60,0]);for(let i=0;i<10;i++)p.push([600,i*60]);for(let i=0;i<10;i++)p.push([600-i*60,600]);for(let i=0;i<10;i++)p.push([0,600-i*60]);return p}
 function openMagicBuilding(existing){
  mbDraft=existing?JSON.parse(JSON.stringify(existing)): {id:uid++,type:'magicBuilding',x:(innerWidth/2-px)/z-300,y:(innerHeight/2-py)/z-300,w:600,h:600,c:'#b8c8c2',wallHeight:3.6,points:mbDefaultPoints()};
