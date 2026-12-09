@@ -1209,6 +1209,13 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);status('Connected · latest received')}
   }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()})}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
  }
+
+ function removeRemoteCursor(id){const node=remoteCursors.get(id);if(node)node.remove();remoteCursors.delete(id)}
+ function drawRemoteCursor(p){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;let node=remoteCursors.get(p.userId);if(!node){node=document.createElement('div');node.className='omni-live-cursor';node.innerHTML='<span class="arrow">➤</span><span class="name"></span>';world.appendChild(node);remoteCursors.set(p.userId,node)}node.style.left=p.x+'px';node.style.top=p.y+'px';node.style.setProperty('--cursor-color',p.color||'#ff6a3d');node.querySelector('.name').textContent=p.name||'Teammate';node.dataset.seen=Date.now()}
+ view.addEventListener('pointermove',e=>{if(!remoteReady||!channel||!mode2)return;const now=Date.now();if(now-lastCursorSent<45)return;lastCursorSent=now;const p=W(e);channel.send({type:'broadcast',event:'cursor',payload:{userId:user.id,name:user.email?.toLowerCase()==='setless04@gmail.com'?'Veda':'Psych',x:p[0],y:p[1],color:user.email?.toLowerCase()==='setless04@gmail.com'?'#0e9f83':'#ff6a3d'}})});
+ view.addEventListener('pointerleave',()=>{if(remoteReady&&channel)channel.send({type:'broadcast',event:'cursor-leave',payload:{userId:user.id}})});
+ setInterval(()=>{for(const [id,node] of remoteCursors){if(Date.now()-Number(node.dataset.seen||0)>7000)removeRemoteCursor(id)}},2500);
+
  omniRemoteSave=()=>{
   if(!remoteReady||!workspaceId||!user)return;
   remoteDirty=true;status('Saving…');clearTimeout(remoteTimer);
