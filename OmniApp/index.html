@@ -267,6 +267,7 @@ td.fx{color:var(--ac);font-weight:700}
 /* ==== /omni design v2 ==== */
 
 /* Omni account gate and sync status */
+.omni-live-cursor{position:absolute;z-index:100000;pointer-events:none;transform:translate(-2px,-2px);font:700 12px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}.omni-live-cursor .arrow{display:block;font-size:22px;line-height:18px;color:var(--cursor-color,#ff6a3d);filter:drop-shadow(0 1px 2px #0008)}.omni-live-cursor .name{display:inline-block;margin:2px 0 0 13px;padding:3px 7px;border-radius:7px;background:var(--cursor-color,#ff6a3d);color:#fff;box-shadow:0 2px 8px #0003}
 #omni-gate{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,13,15,.88);backdrop-filter:blur(10px);color:#eef5f1}
 #omni-gate[hidden]{display:none}#omni-gate .og-card{width:min(420px,100%);padding:28px;border:1px solid #52645d;border-radius:18px;background:#18211e;box-shadow:0 20px 70px #0008}
 #omni-gate h1{margin:0 0 6px;font-size:30px}#omni-gate p{color:#bdc9c2;margin:6px 0 18px}#omni-gate label{display:block;margin:12px 0 5px;color:#dce7e1}
@@ -1139,13 +1140,14 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
 (()=>{
  const SUPABASE_URL='https://dbnjjzgdryggdqcvzqmb.supabase.co';
  const SUPABASE_KEY='sb_publishable_ZPODWxUizFkIw2n6KX8W8g_ku8x-NzH';
- const OWNER_EMAIL='setless04@gmail.com';
+ const ALLOWED_EMAILS=['setless04@gmail.com','bakunasjay@gmail.com'];
+  let pendingEmail='';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- let user=null,workspaceId=null,remoteVersion=0,remoteReady=false,remoteDirty=false,remoteTimer=null,channel=null;
+ let user=null,workspaceId=null,remoteVersion=0,remoteReady=false,remoteDirty=false,remoteTimer=null,channel=null,lastCursorSent=0;const remoteCursors=new Map();
  document.body.insertAdjacentHTML('beforeend',`
  <div id="omni-gate"><div class="og-card"><h1>omni<span style="color:#ff8b62">.</span></h1>
  <p>Your private workspace. Sign in to continue.</p>
- <label for="og-email">Email</label><input id="og-email" type="email" autocomplete="username" value="${OWNER_EMAIL}" readonly>
+ <label for="og-email">Email</label><input id="og-email" type="email" autocomplete="username" placeholder="you@example.com" required>
  <div class="og-actions"><button id="og-send">Email me a code</button></div>
  <div id="og-code-wrap" hidden><label for="og-code">One-time code</label><input id="og-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter the 8-digit code">
  <div class="og-actions"><button id="og-verify">Verify code</button><button id="og-resend" class="secondary">Send another code</button></div></div>
@@ -1156,18 +1158,19 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  const say=s=>{msg.textContent=s;};
  const setBusy=b=>{sendBtn.disabled=b;verifyBtn.disabled=b;resendBtn.disabled=b;};
  async function sendCode(){
-  if(email.value.trim().toLowerCase()!==OWNER_EMAIL){say('This email is not authorized for Omni.');return}
+  pendingEmail=email.value.trim().toLowerCase();
+  if(!ALLOWED_EMAILS.includes(pendingEmail)){say('This email is not authorized for Omni.');return}
   setBusy(true);say('Sending your one-time code…');
-  const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{shouldCreateUser:true}});
+  const {error}=await client.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true}});
   setBusy(false);
   if(error){say(error.message);return}
-  codeWrap.hidden=false;code.focus();say('Check your email and enter the 6-digit code.');
+  codeWrap.hidden=false;code.focus();say('Check your email and enter the 8-digit code.');
  }
  async function verifyCode(){
   const token=code.value.trim();
   if(!/^\d{8}$/.test(token)){say('Enter the 8-digit code from your email.');return}
   setBusy(true);say('Verifying your code…');
-  const {data,error}=await client.auth.verifyOtp({email:OWNER_EMAIL,token,type:'email'});
+  const {data,error}=await client.auth.verifyOtp({email:pendingEmail||email.value.trim().toLowerCase(),token,type:'email'});
   setBusy(false);
   if(error){say(error.message);return}
   if(!data.user){say('No user session was returned. Please request another code.');return}
@@ -1175,9 +1178,9 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  }
  async function enter(authUser){
   user=authUser;
-  if((user.email||'').toLowerCase()!==OWNER_EMAIL){await client.auth.signOut();user=null;say('This account is not authorized for this Omni workspace.');return}
-  say('Securing your workspace…');
-  const {data:bootId,error:bootError}=await client.rpc('bootstrap_omni_workspace');
+  if(!ALLOWED_EMAILS.includes((user.email||'').toLowerCase())){await client.auth.signOut();user=null;say('This account is not authorized for this Omni workspace.');return}
+  say('Joining your shared workspace…');
+  const {data:bootId,error:bootError}=await client.rpc('join_omni_workspace');
   if(bootError){say('Workspace setup failed: '+bootError.message);return}
   const {data:members,error:memberError}=await client.from('workspace_members').select('workspace_id,role').eq('user_id',user.id).limit(1);
   if(memberError||!members||!members.length){say('No workspace membership was found. '+(memberError?.message||''));return}
@@ -1200,11 +1203,11 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   remoteDirty=false;remoteReady=true;
   gate.hidden=true;syncBox.hidden=false;status('Connected · synced');
   if(channel)await client.removeChannel(channel);
-  channel=client.channel('omni-board-'+workspaceId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
+  channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'leave'},({key})=>removeRemoteCursor(key)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
    const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
    if(remoteDirty){status('Update conflict · your edits are not saved');reloadBtn.hidden=false;return}
    if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);status('Connected · latest received')}
-  }).subscribe(state=>{if(state==='SUBSCRIBED')status('Connected · synced');else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
+  }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()})}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
  }
  omniRemoteSave=()=>{
   if(!remoteReady||!workspaceId||!user)return;
