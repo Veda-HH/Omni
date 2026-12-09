@@ -173,3 +173,12 @@ When working on this app:
 - [ ] Test on a real iPhone Safari and Android Chrome device, including sign-in, editing, text entry, tool menus, board settings, and two-user sync.
 - [ ] Verify the new Cloudflare production deployment.
 - [ ] Assess whether a dedicated touch interface for 3D mode is worth implementing; 3D mode is currently hidden on narrow screens because its controls are keyboard/mouse-oriented.
+
+
+## Mobile 3D mode update (2026-12-09)
+- [x] Add mobile-only touchscreen controls for 3D mode; desktop continues using keyboard and mouse.
+- [x] Add an on-screen directional pad for forward/back/left/right movement.
+- [x] Add a dedicated drag-look area for camera rotation without pointer lock.
+- [x] Add touch actions for jump, sprint, crouch, edit, sticky-note placement, flight toggle, and first-/third-person view.
+- [ ] Test on real iPhone Safari and Android Chrome devices, including simultaneous movement/look gestures and switching between 2D and 3D.
+- [ ] Verify the Cloudflare production deployment.
