@@ -212,3 +212,13 @@ Before marking the collaboration work complete, test all of the following:
 - The app is not yet fully offline/self-hosted. It currently depends on Cloudflare, Supabase, and some external browser-loaded libraries.
 
 **When continuing work, first inspect the current code and migrations, then make the smallest safe change, test it, and update the documentation.**
+
+
+## 11. Collaboration performance, shared history, and cursor appearance (2026-12-09)
+- Ordinary canvas panning and empty pointer releases no longer enqueue a remote board save. Viewport position/zoom are client-local and are excluded from the shared board JSON; board content, links, and background settings remain shared.
+- Remote board writes are debounced and serialized. The client keeps a last-known remote base and attempts a three-way merge when users edit different board items or different background settings concurrently. If both users change the same item or the same background setting, the app keeps the local edit and surfaces an explicit conflict with a Load latest option. This is not full field-level collaborative editing.
+- `public.board_history` stores accepted board snapshots by workspace/version and actor. It is readable only by workspace members and is published to Supabase Realtime. The app's History panel displays the latest 30 entries and a count.
+- Cursor skins are a per-browser preference and are broadcast with temporary cursor messages; they are not part of board saves. Cursor broadcasts remain ephemeral and are not persisted.
+- Board background preferences live in the shared `B` object and are applied by the normal remote board load path.
+- New migrations: `20261209094500_omni_shared_board_history.sql` and `20261209101500_harden_board_history_trigger.sql`.
+- **Not yet verified:** real two-account browser tests and the latest Cloudflare production deployment. Do not mark this complete until both are tested.
