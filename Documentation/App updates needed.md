@@ -186,6 +186,7 @@ When working on this app:
 
 ## Magic Building — initial foundation (2026-12-09)
 
+- [x] Add a clearly visible **Magic Building** launch button outside the toolbar, displayed on both desktop and mobile (the original Widgets toolbar entry remains available).
 - [x] Add a **Magic Building** tool to the Omni toolbar.
 - [x] Add a square footprint editor with 40 draggable perimeter points (10 points per side).
 - [x] Save the footprint as a native board item so it follows the existing shared-board persistence and history flow.
