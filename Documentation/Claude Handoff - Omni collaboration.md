@@ -222,3 +222,11 @@ Before marking the collaboration work complete, test all of the following:
 - Board background preferences live in the shared `B` object and are applied by the normal remote board load path.
 - New migrations: `20261209094500_omni_shared_board_history.sql` and `20261209220406_harden_board_history_trigger.sql`.
 - **Not yet verified:** real two-account browser tests and the latest Cloudflare production deployment. Do not mark this complete until both are tested.
+
+
+## 12. Follow-through on 2026-12-09
+- Applied `20261209220406_harden_board_history_trigger`; direct client execution of `capture_board_history()` is revoked. The trigger still runs as its owner on board updates.
+- Applied `20261209220608_revoke_unused_bootstrap_rpc`; the one-time `bootstrap_omni_workspace()` RPC is no longer executable by browser roles because the initial workspace is already provisioned.
+- The remaining SECURITY DEFINER RPC, `join_omni_workspace()`, remains callable by authenticated users by design. It checks `auth.uid()` and the exact allowlisted JWT email before adding membership. Do not remove its grant without replacing the onboarding flow.
+- The app now retries temporary remote save failures with bounded exponential backoff and retries promptly on the browser `online` event. A failed save remains locally backed up and is never reported as saved until the database confirms it.
+- Remaining verification is end-to-end: both approved users must sign in in separate browsers, test live updates/conflicts/history/presence/cursors, and test mobile 2D/3D controls on physical devices.
