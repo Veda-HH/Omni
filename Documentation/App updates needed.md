@@ -298,11 +298,12 @@ When working on this app:
 ## Omni OS — desk computers (2026-12-09)
 
 - [x] Add a complete desktop PC model automatically to every Magic Building desk, including desks already placed.
-- [x] Add an interactable Omni OS entry point: aim at a desk PC and press **E**.
+- [x] Add an interactable Omni OS entry point: click/tap the actual monitor screen on a desk PC (E remains reserved for chair/door interactions).
 - [x] Add an Omni OS account-selection screen with Veda and Psych profiles.
 - [x] Add an XP-inspired desktop, icons, Start menu, taskbar, clock, application windows, and close controls.
 - [x] Add first-pass My Computer, Notepad, Calculator, and playable Minesweeper applications.
-- [ ] Browser-test PC visibility and interaction on every desk, account switching/logoff, keyboard focus, Minesweeper, and returning to 3D.
+- [ ] Browser-test PC visibility and monitor click/tap on every desk, account switching/logoff, keyboard focus, Minesweeper, and returning to 3D.
+- [ ] Verify clicking non-monitor parts of a PC does not launch Omni OS, and clicking a monitor works while seated and standing.
 - [ ] Persist per-account desktop files, settings, and app state; current OS session is a first-pass local simulation and does not yet save files remotely.
 
 **Implementation note:** Omni OS currently opens as a full-screen interactive desktop overlay when using a desk in 3D. The physical PC hardware is rendered on every desk automatically, including previously saved desks. The operating system is a shared design across all desk PCs; each login is a separate profile selection, but persistent per-user storage and direct Supabase integration remain future work.
