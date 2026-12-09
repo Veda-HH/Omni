@@ -186,6 +186,12 @@ When working on this app:
 
 ## Magic Building — initial foundation (2026-12-09)
 
+- [x] Render the saved 40-point footprint as the actual polygon outline/fill on the 2D board instead of a square placeholder.
+- [x] Generate a flat ceiling automatically for each Magic Building in 3D; ceiling can be toggled from the 3D toolbar.
+- [x] Add a dedicated responsive 3D Magic Building toolbar with controls for doors, windows, interior walls, furniture, wall color/material, and ceiling visibility.
+- [ ] Improve door/window placement so they attach to perimeter wall segments with real openings; current first-pass controls place visual features at the player's current location inside the building.
+- [ ] Add door open/close interaction and collision-aware doorway behavior.
+- [ ] Expand wall/floor materials and furniture variety, including rotation and movement after placement.
 - [x] Add a clearly visible **Magic Building** launch button outside the toolbar, displayed on both desktop and mobile (the original Widgets toolbar entry remains available).
 - [x] Add a **Magic Building** tool to the Omni toolbar.
 - [x] Add a square footprint editor with 40 draggable perimeter points (10 points per side).
