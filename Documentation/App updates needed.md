@@ -283,4 +283,5 @@ When working on this app:
 
 - [x] Fix Bucket/Wall Color surface raycasting so Magic Building floor, ceiling, and wall meshes are tested directly as surface targets rather than being occluded by unrelated child meshes.
 - [x] Keep the 2D return button visible in 3D mode by pinning it to the top-right with a higher stacking order, clear of the Magic Building toolbar.
-- [ ] Browser-test floor and ceiling highlighting/color application and the 2D return control.
+- [x] Restore the Enter 3D / Back to 2D toggle on mobile while keeping it hidden in the normal 2D mobile layout.
+- [ ] Browser-test floor and ceiling highlighting/color application and the 2D return control on desktop and mobile.
