@@ -384,3 +384,11 @@ When working on this app:
 - [ ] Deploy and browser-test the retry update after GitHub validation completes.
 
 **Known limitation:** live cursor broadcasting is currently gated to 2D board mode. Mobile 3D controls are implemented in source but still require real-device testing. The Supabase security advisor continues to warn about the intentionally authenticated, allowlist-restricted `join_omni_workspace()` function and the owner-only bootstrap function; neither warning is evidence of an unrestricted public signup path.
+
+
+## Supabase security and collaboration follow-through (2026-12-09)
+
+- [x] Revoke client execution of the one-time `bootstrap_omni_workspace()` SECURITY DEFINER RPC; the owner workspace already exists and the app no longer calls it.
+- [x] Track the applied revocation as `supabase/migrations/20261209220608_revoke_unused_bootstrap_rpc.sql`.
+- [x] Verify the history trigger function cannot be executed directly by anon/authenticated clients.
+- [ ] Review the remaining Supabase security-advisor warning for `join_omni_workspace()`; it is intentionally callable by authenticated users because it enforces the exact two-email allowlist and creates their membership. Keep it tightly restricted and do not expose any broader signup path.
