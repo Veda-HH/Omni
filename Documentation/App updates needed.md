@@ -219,6 +219,7 @@ When working on this app:
 - [x] Add a mobile Select / Place action button so touch users can confirm the crosshair action.
 - [ ] Browser-test desktop pointer-lock selection and placement, mobile selection and placement, and saved changes after reload.
 - [ ] Add a visible placement preview/ghost before confirmation.
-- [ ] Extend moving and deleting to every 3D object type, and improve precision for wall-mounted objects.
+- [x] Extend 3D Move mode to reposition any board item on the ground plane, as well as Magic Building parts within a building.
+- [ ] Improve precision for wall-mounted objects and add a placement preview/ghost before confirmation.
 
-**Current interaction note:** the first implementation moves/deletes the newly added Magic Building parts (doors, windows, interior walls, furniture). Existing board items can be selected and deleted from the crosshair, but moving arbitrary existing board items in 3D is not yet implemented. Wallpaper and ceiling are immediate building settings, not placeable objects.
+**Current interaction note:** Move mode now supports existing board items on the ground plane and Magic Building parts within a building. Delete mode removes the whole board item or an individual Magic Building part. Wallpaper and ceiling are immediate building settings, not placeable objects.
