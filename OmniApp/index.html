@@ -70,7 +70,7 @@
 body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(1100px 700px at 12% -10%,rgba(14,124,102,.10),transparent 60%),radial-gradient(900px 600px at 100% 100%,rgba(255,106,61,.08),transparent 60%),var(--bg)}*{scrollbar-width:thin}
 .pill{backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:color-mix(in srgb,var(--ui) 84%,transparent);border-radius:14px;box-shadow:0 8px 28px -8px rgba(15,30,26,.22),0 1px 0 rgba(255,255,255,.5) inset}
 .logo{font-weight:800;font-size:18px;letter-spacing:-.6px;background:linear-gradient(120deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}.logo i{-webkit-text-fill-color:var(--ac2)}
-#go3{background:linear-gradient(135deg,#0e7c66,#12b894);border-radius:12px;padding:10px 20px;box-shadow:0 6px 18px -4px rgba(14,124,102,.55),0 1px 0 rgba(255,255,255,.3) inset;transition:transform .15s,box-shadow .15s}#go3:hover{transform:translateY(-1px);box-shadow:0 10px 24px -4px rgba(14,124,102,.6)}#go3{position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;white-space:nowrap}body.d3 #go3{display:block;pointer-events:auto}
+#go3{background:linear-gradient(135deg,#0e7c66,#12b894);border-radius:12px;padding:10px 20px;box-shadow:0 6px 18px -4px rgba(14,124,102,.55),0 1px 0 rgba(255,255,255,.3) inset;transition:transform .15s,box-shadow .15s}#go3:hover{transform:translateY(-1px);box-shadow:0 10px 24px -4px rgba(14,124,102,.6)}#go3{position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;white-space:nowrap}#go3{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;z-index:1000!important;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;pointer-events:auto!important;white-space:nowrap;max-width:calc(100vw - 24px)}
 #tools button,#zoom button,#ctx button{border-radius:9px;transition:background .15s}#tools button:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}#tools button.on{background:linear-gradient(135deg,var(--ac),#12b894);box-shadow:0 4px 12px -3px rgba(14,124,102,.5)}
 .cat{letter-spacing:.9px;text-transform:uppercase;font-size:10px}
 .it{animation:fin .28s cubic-bezier(.2,.8,.2,1)}@keyframes fin{from{opacity:0;transform:scale(.96)}}.it.sel{outline:2px solid var(--ac);outline-offset:4px}
@@ -288,8 +288,6 @@ td.fx{color:var(--ac);font-weight:700}
  #top .logo{font-size:16px;padding:6px 9px}
  #bt{display:none!important}
  #bset{padding:7px 9px;font-size:12px}
- #go3{display:none!important}
- body.d3 #go3{display:block!important}
  #omni-online{margin-left:auto;max-width:calc(100vw - 120px);font-size:11px;padding:5px 7px}
  #omni-online-label{white-space:nowrap}
  #omni-online-list .online-avatar{width:19px;height:19px}
@@ -405,8 +403,9 @@ td.fx{color:var(--ac);font-weight:700}
  <div class="pill logo">omni<i>.</i></div>
  <div class="pill" id="bt">Product roadmap</div>
  <div class="pill" id="sws"></div>
- <button class="pill" id="bset">⚙ Board</button><button id="go3">Enter 3D</button><div class="pill" id="omni-online" aria-live="polite"><span class="online-dot"></span><span id="omni-online-label">1 online</span><div id="omni-online-list"></div></div>
+ <button class="pill" id="bset">⚙ Board</button><div class="pill" id="omni-online" aria-live="polite"><span class="online-dot"></span><span id="omni-online-label">1 online</span><div id="omni-online-list"></div></div>
 </div>
+<button id="go3" type="button">Enter 3D</button>
 <div id="tools" class="pill"></div><button id="mb-mobile-launch" type="button" aria-label="Open Magic Building">🏠 Magic Building</button>
 <div id="zoom" class="pill"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button></div>
 <div id="hint2d">Scroll to zoom · drag the canvas to pan · drag the orange dots on an item’s sides to connect · drag any edge to resize</div>
