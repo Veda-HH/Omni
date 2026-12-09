@@ -1608,10 +1608,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   const lock=()=>{tetris.piece.forEach((row,dy)=>row.forEach((v,dx)=>{if(v&&tetris.y+dy>=0)tetris.board[tetris.y+dy][tetris.x+dx]=tetris.pieceType+1}));let kept=tetris.board.filter(row=>row.some(v=>!v));const cleared=H-kept.length;if(cleared){tetris.lines+=cleared;tetris.score+=[0,100,300,500,800][cleared]||cleared*200;while(kept.length<H)kept.unshift(Array(W).fill(0))}tetris.board=kept;spawn()};
   const tick=()=>{if(tetris.over||tetris.paused)return;if(!collides(tetris.piece,tetris.x,tetris.y+1))tetris.y++;else lock();draw()};
   const move=dir=>{if(tetris.over||tetris.paused)return;if(dir==='left'&&!collides(tetris.piece,tetris.x-1,tetris.y))tetris.x--;if(dir==='right'&&!collides(tetris.piece,tetris.x+1,tetris.y))tetris.x++;if(dir==='down'){if(!collides(tetris.piece,tetris.x,tetris.y+1)){tetris.y++;tetris.score++}else lock()}if(dir==='drop'){while(!collides(tetris.piece,tetris.x,tetris.y+1))tetris.y++;lock()}if(dir==='rotate'){const rotated=tetris.piece[0].map((_,i)=>tetris.piece.map(row=>row[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!collides(rotated,tetris.x+kick,tetris.y)){tetris.piece=rotated;tetris.x+=kick;break}}draw()};
-  const key=e=>{if(!root.classList.contains('open')||!content.contains(e.target)&&e.target!==root)return;if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)){e.preventDefault();move(({ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop'})[e.key])}else if(e.key.toLowerCase()==='p')togglePause()};
+  const key=e=>{
+   if(!root.classList.contains('open')||win.style.display==='none'||!content.querySelector('#os-tetris-canvas'))return;
+   const action=({'ArrowLeft':'left','ArrowRight':'right','ArrowDown':'down','ArrowUp':'rotate',' ':'drop'})[e.key];
+   if(action){e.preventDefault();e.stopImmediatePropagation();move(action)}
+   else if(e.key.toLowerCase()==='p'){e.preventDefault();e.stopImmediatePropagation();togglePause()}
+  };
   const togglePause=()=>{if(tetris.over)return;tetris.paused=!tetris.paused;content.querySelector('#os-tetris-pause').textContent=tetris.paused?'Resume':'Pause';draw()};
   content.querySelector('#os-tetris-pause').onclick=togglePause;content.querySelector('#os-tetris-new').onclick=newTetris;content.querySelectorAll('[data-tetris]').forEach(b=>b.onclick=()=>move(b.dataset.tetris));
-  root.onkeydown=key;
+  document.addEventListener('keydown',key,true);
+  canvas.focus({preventScroll:true});
   spawn();draw();tetrisTimer=setInterval(tick,650);
  }
  root.addEventListener('click',e=>{
