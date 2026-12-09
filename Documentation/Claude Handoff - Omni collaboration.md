@@ -220,5 +220,5 @@ Before marking the collaboration work complete, test all of the following:
 - `public.board_history` stores accepted board snapshots by workspace/version and actor. It is readable only by workspace members and is published to Supabase Realtime. The app's History panel displays the latest 30 entries and a count.
 - Cursor skins are a per-browser preference and are broadcast with temporary cursor messages; they are not part of board saves. Cursor broadcasts remain ephemeral and are not persisted.
 - Board background preferences live in the shared `B` object and are applied by the normal remote board load path.
-- New migrations: `20261209094500_omni_shared_board_history.sql` and `20261209101500_harden_board_history_trigger.sql`.
+- New migrations: `20261209094500_omni_shared_board_history.sql` and `20261209220406_harden_board_history_trigger.sql`.
 - **Not yet verified:** real two-account browser tests and the latest Cloudflare production deployment. Do not mark this complete until both are tested.
