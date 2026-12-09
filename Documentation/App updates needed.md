@@ -238,3 +238,16 @@ When working on this app:
 - [ ] Test touch/mobile wall placement and editing; drag repositioning is currently a desktop mouse interaction.
 
 **Implementation note:** door/window placement now raycasts the actual perimeter wall meshes. Existing saved parts without wall attachment metadata are assigned to their nearest perimeter segment during 3D building reconstruction. Door animation is visual; a real doorway opening and pass-through collision behavior remain future work.
+
+
+## Magic Building two-sided doors and walk-through openings (2026-12-09)
+
+- [x] Center the door frame and leaf on the wall thickness so the door is visible from both the inside and outside.
+- [x] Split perimeter wall geometry around every placed door, leaving a real full-height doorway opening below the lintel.
+- [x] Split wall collision volumes at the same opening so the player can walk through instead of colliding with an invisible wall.
+- [x] Rebuild the wall sections from the current door positions, so moving a door restores the old wall section and cuts the new opening automatically.
+- [ ] Browser-test doors from both sides, walking through in both directions, and moving doors to verify old openings refill and new openings become passable.
+- [ ] Test overlapping doors and doors close to building corners; current cutout widths are fixed and need validation.
+- [ ] Verify collision around diagonal/angled walls; collision uses axis-aligned bounds and may need a more precise segment-based test.
+
+**Implementation note:** the doorway is a real mesh and collision cutout, not just a visual overlay. The top wall section above the doorway remains in place as a lintel. Door interaction with **E** is unchanged.
