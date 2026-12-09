@@ -251,3 +251,16 @@ When working on this app:
 - [ ] Verify collision around diagonal/angled walls; collision uses axis-aligned bounds and may need a more precise segment-based test.
 
 **Implementation note:** the doorway is a real mesh and collision cutout, not just a visual overlay. The top wall section above the doorway remains in place as a lintel. Door interaction with **E** is unchanged.
+
+
+## Magic Building furniture, paint bucket, wallpapers, and doorway clearance (2026-12-09)
+
+- [x] Widen the doorway wall/collision cutout slightly beyond the door frame so the opening no longer leaves a thin wall strip at either jamb.
+- [x] Replace the single Furniture action with a submenu for desks, chairs, couches, and TVs; selecting an item arms placement mode.
+- [x] Give the furniture options distinct simple 3D models.
+- [x] Replace the single Wall Color action with a submenu containing Bucket and preset wallpaper finishes.
+- [x] Make Bucket apply the selected color to the wall, ceiling, or floor surface targeted by the crosshair.
+- [x] Add procedural Brick, Wood Panel, Stripes, Tile, and Plain wall finishes.
+- [ ] Browser-test doorway clearance from both directions, all furniture placements, paint-bucket targeting for walls/ceiling/floor, wallpaper appearance, and persistence after reload.
+
+**Implementation note:** Bucket changes the targeted building surface's saved color; wallpaper presets currently apply to the perimeter wall material. The furniture models are simple first-pass geometry. Doorway clearance has been widened from 1.35 to 1.58 world units; verify that this leaves no collision/mesh sliver while not creating an oversized opening.
