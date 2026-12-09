@@ -324,3 +324,10 @@ When working on this app:
 - [x] Project the monitor's four screen corners into viewport coordinates each 3D frame, so the OS follows camera movement and perspective.
 - [x] Remove the fullscreen toggle; the physical monitor is the OS display.
 - [ ] Browser-test alignment, click targets, and clipping at multiple viewing angles/distances and on mobile.
+
+
+## Tetris keyboard input fix
+- [x] Handle Tetris arrow keys, Space, and P at the document capture level while Tetris is the active OS app, so controls work even if the canvas loses keyboard focus.
+- [x] Prevent those game keys from also reaching the 3D movement controls.
+- [x] Focus the playfield on launch and remove the keyboard listener when Tetris closes, restarts, or is replaced.
+- [ ] Browser-test all keyboard controls, repeated restarts, and switching between Tetris and other OS apps.
