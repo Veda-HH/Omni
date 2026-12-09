@@ -70,7 +70,7 @@
 body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:radial-gradient(1100px 700px at 12% -10%,rgba(14,124,102,.10),transparent 60%),radial-gradient(900px 600px at 100% 100%,rgba(255,106,61,.08),transparent 60%),var(--bg)}*{scrollbar-width:thin}
 .pill{backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);background:color-mix(in srgb,var(--ui) 84%,transparent);border-radius:14px;box-shadow:0 8px 28px -8px rgba(15,30,26,.22),0 1px 0 rgba(255,255,255,.5) inset}
 .logo{font-weight:800;font-size:18px;letter-spacing:-.6px;background:linear-gradient(120deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}.logo i{-webkit-text-fill-color:var(--ac2)}
-#go3{background:linear-gradient(135deg,#0e7c66,#12b894);border-radius:12px;padding:10px 20px;box-shadow:0 6px 18px -4px rgba(14,124,102,.55),0 1px 0 rgba(255,255,255,.3) inset;transition:transform .15s,box-shadow .15s}#go3:hover{transform:translateY(-1px);box-shadow:0 10px 24px -4px rgba(14,124,102,.6)}#go3{position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;white-space:nowrap}#go3{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;z-index:1000!important;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;pointer-events:auto!important;white-space:nowrap;max-width:calc(100vw - 24px)}
+#go3{background:linear-gradient(135deg,#0e7c66,#12b894);border-radius:12px;padding:10px 20px;box-shadow:0 6px 18px -4px rgba(14,124,102,.55),0 1px 0 rgba(255,255,255,.3) inset;transition:transform .15s,box-shadow .15s}#go3:hover{transform:translateY(-1px);box-shadow:0 10px 24px -4px rgba(14,124,102,.6)}#go3{position:fixed;z-index:50;top:calc(10px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;white-space:nowrap}#go3{display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;z-index:1000!important;top:calc(62px + env(safe-area-inset-top,0px));right:12px;left:auto;margin:0;pointer-events:auto!important;white-space:nowrap;max-width:calc(100vw - 24px)}
 #tools button,#zoom button,#ctx button{border-radius:9px;transition:background .15s}#tools button:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}#tools button.on{background:linear-gradient(135deg,var(--ac),#12b894);box-shadow:0 4px 12px -3px rgba(14,124,102,.5)}
 .cat{letter-spacing:.9px;text-transform:uppercase;font-size:10px}
 .it{animation:fin .28s cubic-bezier(.2,.8,.2,1)}@keyframes fin{from{opacity:0;transform:scale(.96)}}.it.sel{outline:2px solid var(--ac);outline-offset:4px}
@@ -384,7 +384,22 @@ td.fx{color:var(--ac);font-weight:700}
 @media(max-width:700px){#mb-mobile-launch{left:66px}}
 
 /* Omni OS — interactive desktop environment shown when using a 3D desk PC. */
-#omni-os{position:fixed;inset:0;z-index:2000;display:none;background:#0875b9;color:#111;font:13px Tahoma,"Segoe UI",sans-serif;overflow:hidden}
+#omni-os{position:fixed;z-index:2000;display:none;left:50%;top:50%;width:min(920px,92vw);height:min(620px,82vh);transform:translate(-50%,-50%);background:#0875b9;color:#111;font:13px Tahoma,"Segoe UI",sans-serif;overflow:hidden;border:8px solid #26394d;border-radius:9px;box-shadow:0 22px 80px #0009}
+#omni-os.open{display:block}
+#omni-os.fullscreen{inset:0;width:100vw;height:100vh;left:0;top:0;transform:none;border:0;border-radius:0}
+#omni-os .os-fullscreen{position:absolute;right:7px;bottom:43px;z-index:20;padding:6px 10px;border:1px solid #fff9;border-radius:4px;background:#174f8a;color:#fff;font:12px Tahoma;cursor:pointer;box-shadow:0 2px 5px #0005}
+#omni-os .os-fullscreen:hover{background:#246db5}
+#omni-os .os-screen,#omni-os .os-desktop{right:0;left:0}
+#omni-os .os-window{max-width:calc(100% - 18px);max-height:calc(100% - 18px)}
+#omni-os .os-taskbar{right:0;left:0}
+#omni-os .ms-grid{grid-template-columns:repeat(9,minmax(22px,34px));gap:2px}
+#omni-os .ms-cell{width:100%;aspect-ratio:1;padding:0;font-size:14px;touch-action:manipulation}
+#omni-os .os-tetris{display:flex;align-items:flex-start;justify-content:center;gap:16px;flex-wrap:wrap}
+#omni-os .os-tetris canvas{width:min(260px,55vw);height:auto;background:#101820;border:3px inset #888;image-rendering:pixelated}
+#omni-os .os-tetris-side{min-width:110px;color:#111}
+#omni-os .os-tetris-controls{display:grid;grid-template-columns:repeat(3,42px);gap:5px;margin-top:12px}
+#omni-os .os-tetris-controls button{padding:9px 0;touch-action:manipulation}
+@media(max-width:520px){#omni-os{width:96vw;height:78vh}#omni-os.fullscreen{width:100vw;height:100vh}#omni-os .os-window{width:calc(100% - 12px);height:calc(100% - 24px)}#omni-os .os-icons{flex-direction:row;flex-wrap:wrap;width:auto}#omni-os .os-tetris{gap:8px}#omni-os .os-tetris canvas{width:min(220px,58vw)}}
 #omni-os.open{display:block}
 #omni-os *{box-sizing:border-box}
 #omni-os .os-screen{position:absolute;inset:0 0 38px;background:linear-gradient(135deg,#0875b9,#1d9bd1 55%,#07518d);display:grid;place-items:center}
@@ -1532,8 +1547,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   taskLabel=root.querySelector('#os-task-label'),clock=root.querySelector('#os-clock');
  let activeUser='',notes='',mines=null;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function open(){root.classList.add('open');welcome.style.display='grid';desktop.style.display='none';win.style.display='none';startMenu.style.display='none';activeUser='';}
- function close(){root.classList.remove('open');startMenu.style.display='none';}
+ function open(){stopTetris();root.classList.remove('fullscreen');root.querySelector('#os-fullscreen').textContent='⛶ Full screen';root.classList.add('open');welcome.style.display='grid';desktop.style.display='none';win.style.display='none';startMenu.style.display='none';activeUser='';}
+ function close(){stopTetris();root.classList.remove('open','fullscreen');startMenu.style.display='none';}
  function login(name){activeUser=name;welcome.style.display='none';desktop.style.display='block';taskLabel.textContent=name+' — Omni OS';}
  function showWindow(name,html){title.textContent=name;content.innerHTML=html;win.style.display='flex';startMenu.style.display='none';}
  function app(name){
@@ -1542,21 +1557,58 @@ document.addEventListener('DOMContentLoaded',()=>{
   else if(name==='notepad')showWindow('Untitled - Notepad','<textarea id="os-notes" style="width:100%;height:100%;min-height:250px;resize:none" placeholder="Start typing...">'+esc(notes)+'</textarea>');
   else if(name==='calculator')showWindow('Calculator','<div style="max-width:260px;margin:auto"><input id="os-calc" value="0" readonly style="width:100%;padding:10px;text-align:right;font-size:22px;margin-bottom:8px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">'+['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C'].map(k=>'<button data-calc="'+k+'" style="padding:12px">'+k+'</button>').join('')+'</div></div>');
   else if(name==='minesweeper')newMines();
+  else if(name==='tetris')newTetris();
  }
  function newMines(){
-  const n=9,bombs=new Set();while(bombs.size<10)bombs.add(Math.floor(Math.random()*n*n));
-  mines={n,bombs,open:new Set(),flags:new Set(),over:false};
-  showWindow('Minesweeper','<div style="text-align:center"><b>💣 10</b> &nbsp; <button id="os-ms-new">New game</button><div class="ms-grid">'+Array.from({length:n*n},(_,i)=>'<button class="ms-cell" data-ms="'+i+'"></button>').join('')+'</div><small>Left-click to reveal · Right-click to flag</small></div>');
-  const draw=()=>{content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;if(mines.open.has(i)){b.classList.add('revealed');if(mines.bombs.has(i)){b.textContent='✹';b.style.color='red'}else{const x=i%n,y=Math.floor(i/n);let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<n&&y+dy>=0&&y+dy<n&&mines.bombs.has((y+dy)*n+x+dx))c++;b.textContent=c||''}}else b.textContent=mines.flags.has(i)?'⚑':''})};
-  content.querySelectorAll('[data-ms]').forEach(b=>{b.addEventListener('click',()=>{if(mines.over)return;const i=+b.dataset.ms;if(mines.flags.has(i))return;if(mines.bombs.has(i)){mines.open.add(i);mines.over=true;draw();taskLabel.textContent='Boom! Start a new game.';return}mines.open.add(i);draw()});b.addEventListener('contextmenu',e=>{e.preventDefault();if(!mines.over){const i=+b.dataset.ms;mines.flags.has(i)?mines.flags.delete(i):mines.flags.add(i);draw()}})});
-  content.querySelector('#os-ms-new').onclick=newMines;
+  const n=9,total=n*n,bombCount=10;
+  const safeFirst=()=>{const bombs=new Set();while(bombs.size<bombCount){const i=Math.floor(Math.random()*total);if(i!==first)bombs.add(i)}return bombs};
+  let first=-1;
+  mines={n,bombCount,bombs:new Set(),open:new Set(),flags:new Set(),over:false,won:false,started:false};
+  showWindow('Minesweeper','<div style="text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;max-width:330px;margin:auto"><b id="os-ms-count">💣 10</b><button id="os-ms-new">New game</button><b id="os-ms-status">🙂 Ready</b></div><div class="ms-grid">'+Array.from({length:total},(_,i)=>'<button class="ms-cell" data-ms="'+i+'" aria-label="Covered square"></button>').join('')+'</div><small>Click to reveal · Right-click or long-press to flag</small></div>');
+  const neighbors=i=>{const x=i%n,y=Math.floor(i/n),out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx>=0&&xx<n&&yy>=0&&yy<n)out.push(yy*n+xx)}return out};
+  const count=i=>neighbors(i).filter(j=>mines.bombs.has(j)).length;
+  const finish=won=>{mines.over=true;mines.won=won;content.querySelector('#os-ms-status').textContent=won?'😎 You win!':'💥 Game over';};
+  const draw=()=>{content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;b.classList.toggle('revealed',mines.open.has(i));b.disabled=mines.open.has(i)||mines.over;if(mines.open.has(i)){if(mines.bombs.has(i)){b.textContent='✹';b.style.color='#c00'}else{const c=count(i);b.textContent=c||'';b.style.color=({1:'#1769c2',2:'#16833b',3:'#d22',4:'#34258b',5:'#8b241d',6:'#168b8b',7:'#222',8:'#777'})[c]||'#222'}}else{b.textContent=mines.flags.has(i)?'🚩':'';b.disabled=mines.over}b.setAttribute('aria-label',mines.flags.has(i)?'Flagged square':mines.open.has(i)?'Revealed square':'Covered square')});content.querySelector('#os-ms-count').textContent='💣 '+(bombCount-mines.flags.size)};
+  const reveal=i=>{if(mines.over||mines.flags.has(i)||mines.open.has(i))return;if(!mines.started){first=i;mines.bombs=safeFirst();mines.started=true}if(mines.bombs.has(i)){mines.open.add(i);draw();finish(false);mines.bombs.forEach(j=>mines.open.add(j));draw();return}
+   const queue=[i];while(queue.length){const cur=queue.pop();if(mines.open.has(cur)||mines.flags.has(cur))continue;mines.open.add(cur);if(count(cur)===0)neighbors(cur).forEach(j=>{if(!mines.open.has(j)&&!mines.bombs.has(j))queue.push(j)})}
+   if(mines.open.size===total-bombCount)finish(true);draw();
+  };
+  const toggleFlag=i=>{if(mines.over||mines.open.has(i))return;if(mines.flags.has(i))mines.flags.delete(i);else if(mines.flags.size<bombCount)mines.flags.add(i);draw()};
+  content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;b.addEventListener('click',()=>reveal(i));b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i)});let hold=null;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')hold=setTimeout(()=>{toggleFlag(i);hold=null},420)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(hold){clearTimeout(hold);hold=null}}))});
+  content.querySelector('#os-ms-new').onclick=newMines;draw();
  }
+ let tetris=null,tetrisTimer=null;
+ function stopTetris(){if(tetrisTimer){clearInterval(tetrisTimer);tetrisTimer=null}}
+ function newTetris(){
+  stopTetris();
+  const W=10,H=20,shapes=[
+   [[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]
+  ];
+  const colors=['#36c5f0','#f2d43d','#b36af2','#4e78e8','#ed8a36','#55c96b','#e85b68'];
+  const fresh=()=>({board:Array.from({length:H},()=>Array(W).fill(0)),piece:null,x:3,y:0,score:0,lines:0,over:false,paused:false});
+  tetris=fresh();
+  showWindow('Tetris','<div class="os-tetris"><canvas id="os-tetris-canvas" width="250" height="500"></canvas><div class="os-tetris-side"><b>OMNI TETRIS</b><p>Score: <b id="os-tetris-score">0</b></p><p>Lines: <b id="os-tetris-lines">0</b></p><button id="os-tetris-pause">Pause</button><button id="os-tetris-new" style="margin-top:6px">Restart</button><div class="os-tetris-controls"><span></span><button data-tetris="rotate">↻</button><span></span><button data-tetris="left">◀</button><button data-tetris="down">▼</button><button data-tetris="right">▶</button></div><small>← → move · ↑ rotate · ↓ soft drop · Space hard drop · P pause</small></div></div>');
+  const canvas=content.querySelector('#os-tetris-canvas'),ctx=canvas.getContext('2d'),cell=25;
+  const clone=m=>m.map(row=>row.slice());
+  const spawn=()=>{const type=Math.floor(Math.random()*shapes.length);tetris.piece=clone(shapes[type]);tetris.x=Math.floor((W-tetris.piece[0].length)/2);tetris.y=0;if(collides(tetris.piece,tetris.x,tetris.y)){tetris.over=true;stopTetris()}};
+  const collides=(m,x,y)=>m.some((row,dy)=>row.some((v,dx)=>v&&(x+dx<0||x+dx>=W||y+dy>=H||(y+dy>=0&&tetris.board[y+dy][x+dx]))));
+  const draw=()=>{ctx.fillStyle='#101820';ctx.fillRect(0,0,canvas.width,canvas.height);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=tetris.board[y][x];if(v){ctx.fillStyle=colors[v-1];ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2)}}if(tetris.piece)tetris.piece.forEach((row,dy)=>row.forEach((v,dx)=>{if(v&&tetris.y+dy>=0){ctx.fillStyle=colors[tetris.pieceType];ctx.fillRect((tetris.x+dx)*cell+1,(tetris.y+dy)*cell+1,cell-2,cell-2)}}));ctx.strokeStyle='#263541';for(let x=0;x<=W;x++){ctx.beginPath();ctx.moveTo(x*cell,0);ctx.lineTo(x*cell,H*cell);ctx.stroke()}for(let y=0;y<=H;y++){ctx.beginPath();ctx.moveTo(0,y*cell);ctx.lineTo(W*cell,y*cell);ctx.stroke()}content.querySelector('#os-tetris-score').textContent=tetris.score;content.querySelector('#os-tetris-lines').textContent=tetris.lines};
+  const lock=()=>{tetris.piece.forEach((row,dy)=>row.forEach((v,dx)=>{if(v&&tetris.y+dy>=0)tetris.board[tetris.y+dy][tetris.x+dx]=tetris.pieceType+1}));let kept=tetris.board.filter(row=>row.some(v=>!v));const cleared=H-kept.length;if(cleared){tetris.lines+=cleared;tetris.score+=[0,100,300,500,800][cleared]||cleared*200;while(kept.length<H)kept.unshift(Array(W).fill(0))}tetris.board=kept;spawn()};
+  const tick=()=>{if(tetris.over||tetris.paused)return;if(!collides(tetris.piece,tetris.x,tetris.y+1))tetris.y++;else lock();draw()};
+  const move=dir=>{if(tetris.over||tetris.paused)return;if(dir==='left'&&!collides(tetris.piece,tetris.x-1,tetris.y))tetris.x--;if(dir==='right'&&!collides(tetris.piece,tetris.x+1,tetris.y))tetris.x++;if(dir==='down'){if(!collides(tetris.piece,tetris.x,tetris.y+1)){tetris.y++;tetris.score++}else lock()}if(dir==='drop'){while(!collides(tetris.piece,tetris.x,tetris.y+1))tetris.y++;lock()}if(dir==='rotate'){const rotated=tetris.piece[0].map((_,i)=>tetris.piece.map(row=>row[i]).reverse());for(const kick of [0,-1,1,-2,2])if(!collides(rotated,tetris.x+kick,tetris.y)){tetris.piece=rotated;tetris.x+=kick;break}}draw()};
+  const key=e=>{if(!root.classList.contains('open')||!content.contains(e.target)&&e.target!==root)return;if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp',' '].includes(e.key)){e.preventDefault();move(({ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'rotate',' ':'drop'})[e.key])}else if(e.key.toLowerCase()==='p')togglePause()};
+  const togglePause=()=>{if(tetris.over)return;tetris.paused=!tetris.paused;content.querySelector('#os-tetris-pause').textContent=tetris.paused?'Resume':'Pause';draw()};
+  content.querySelector('#os-tetris-pause').onclick=togglePause;content.querySelector('#os-tetris-new').onclick=newTetris;content.querySelectorAll('[data-tetris]').forEach(b=>b.onclick=()=>move(b.dataset.tetris));
+  root.addEventListener('keydown',key);
+  tetris.pieceType=0;spawn();draw();tetrisTimer=setInterval(tick,650);
+ }
+ root.querySelector('#os-fullscreen').addEventListener('click',()=>{const full=root.classList.toggle('fullscreen');root.querySelector('#os-fullscreen').textContent=full?'⛶ Windowed':'⛶ Full screen'});
  root.addEventListener('click',e=>{
   const user=e.target.closest('[data-os-user]');if(user){login(user.dataset.osUser);return}
   const launch=e.target.closest('[data-os-app]');if(launch){app(launch.dataset.osApp);return}
   if(e.target.closest('#os-start')){startMenu.style.display=startMenu.style.display==='block'?'none':'block';return}
   if(e.target.closest('#os-window-close')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none';return}
-  if(e.target.closest('#os-logoff')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
+  if(e.target.closest('#os-logoff')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
   if(e.target.closest('#os-shutdown')){close();return}
   const calc=e.target.closest('[data-calc]');if(calc){const input=content.querySelector('#os-calc'),k=calc.dataset.calc;try{if(k==='C')input.value='0';else if(k==='=')input.value=String(Function('return ('+input.value.replace(/[÷×−]/g,c=>({'÷':'/','×':'*','−':'-'}[c]))+')')());else input.value=input.value==='0'?k:input.value+k}catch{input.value='Error'}}
  });
@@ -1581,6 +1633,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   <div class="os-icons">
    <button class="os-icon" data-os-app="computer"><span>🖥️</span>My Computer</button>
    <button class="os-icon" data-os-app="minesweeper"><span>💣</span>Minesweeper</button>
+   <button class="os-icon" data-os-app="tetris"><span>🧱</span>Tetris</button>
    <button class="os-icon" data-os-app="notepad"><span>📝</span>Notepad</button>
    <button class="os-icon" data-os-app="calculator"><span>🧮</span>Calculator</button>
   </div>
@@ -1590,11 +1643,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   </div>
   <div class="os-startmenu" id="os-startmenu">
    <b style="display:block;padding:5px 8px;color:#155b9d">Omni OS</b>
-   <button data-os-app="computer">🖥️ My Computer</button><button data-os-app="minesweeper">💣 Minesweeper</button><button data-os-app="notepad">📝 Notepad</button><button data-os-app="calculator">🧮 Calculator</button>
+   <button data-os-app="computer">🖥️ My Computer</button><button data-os-app="minesweeper">💣 Minesweeper</button><button data-os-app="tetris">🧱 Tetris</button><button data-os-app="notepad">📝 Notepad</button><button data-os-app="calculator">🧮 Calculator</button>
    <hr><button id="os-logoff">Log off</button><button id="os-shutdown">Shut down</button>
   </div>
  </div>
- <div class="os-taskbar"><button class="os-start" id="os-start">◉ Start</button><span id="os-task-label">Welcome to Omni OS</span><span class="os-clock" id="os-clock"></span></div>
+ <div class="os-taskbar"><button class="os-start" id="os-start">◉ Start</button><span id="os-task-label">Welcome to Omni OS</span><span class="os-clock" id="os-clock"></span></div><button class="os-fullscreen" id="os-fullscreen" title="Toggle full screen">⛶ Full screen</button>
 </div>
 
 
