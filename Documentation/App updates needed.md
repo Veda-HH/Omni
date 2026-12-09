@@ -265,3 +265,15 @@ When working on this app:
 - [ ] Browser-test doorway clearance from both directions, all furniture placements, paint-bucket targeting for walls/ceiling/floor, wallpaper appearance, and persistence after reload.
 
 **Implementation note:** Bucket changes the targeted building surface's saved color; wallpaper presets currently apply to the perimeter wall material. The furniture models are simple first-pass geometry. Doorway clearance has been widened from 1.35 to 1.58 world units; verify that this leaves no collision/mesh sliver while not creating an oversized opening.
+
+
+## Magic Building sitting, live placement previews, and targeted surface editing (2026-12-09)
+
+- [x] Press **E** while aiming at a placed chair to sit; press **E** again to stand. Sitting anchors the player to the chair and lowers the camera.
+- [x] Show a translucent live placement preview for furniture, doors, windows, and other placeable building parts before confirmation.
+- [x] In Bucket mode, highlight the exact targeted wall, floor, or ceiling before applying the selected color.
+- [x] In Wallpaper mode, highlight a targeted perimeter wall and apply the selected preset to that wall only.
+- [x] Save wallpaper selections per wall segment and render each wall's own finish.
+- [ ] Browser-test sitting/standing, chair targeting, previews while moving the crosshair, wall-mounted previews, surface highlighting, bucket colors, per-wall wallpaper, and persistence after reload.
+
+**Implementation note:** placement previews are first-pass translucent geometry approximations rather than exact replicas of every final model. The existing confirmation click / mobile Place action remains the commit step. Surface highlighting uses the targeted mesh outline; angled wall collision and real-world browser interaction still require testing.
