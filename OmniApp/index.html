@@ -442,7 +442,53 @@ td.fx{color:var(--ac);font-weight:700}
 <div id="hint2d">Scroll to zoom · drag the canvas to pan · drag the orange dots on an item’s sides to connect · drag any edge to resize</div>
 <div id="ctx" class="pill"></div><div id="hud" class="pill">WASD move · mouse look · Space jump (double-tap to fly) · Shift sprint / descend · C crouch · V third person · E edit what you’re looking at · Q drop a sticky · Esc frees cursor</div>
 <div id="mb3-crosshair" aria-hidden="true"></div><button id="mb3-action" type="button">Select</button><div id="mb3-toolbar" aria-label="Magic Building customization toolbar"><strong>🏠 Building tools</strong><button data-mb3-mode="select">Select</button><button data-mb3-mode="move">Move</button><button data-mb3-mode="delete">Delete</button><span id="mb3-instruction">Aim at an object</span><button data-mb3="door">+ Door</button><button data-mb3="window">+ Window</button><button data-mb3="wall">+ Interior wall</button><button data-mb3-menu="furniture">+ Furniture ▾</button><button data-mb3-menu="wallcolor">Wall Color ▾</button><input id="mb3-color" type="color" value="#b8c8c2" aria-label="Building material color"><div id="mb3-submenu" hidden></div><button data-mb3="ceiling">Ceiling on/off</button></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+document.addEventListener('DOMContentLoaded',()=>{
+
+(()=>{
+ const root=document.getElementById('omni-os');if(!root)return;
+ const welcome=root.querySelector('#os-welcome'),desktop=root.querySelector('#os-desktop'),
+  win=root.querySelector('#os-window'),title=root.querySelector('#os-window-title'),
+  content=root.querySelector('#os-window-content'),startMenu=root.querySelector('#os-startmenu'),
+  taskLabel=root.querySelector('#os-task-label'),clock=root.querySelector('#os-clock');
+ let activeUser='',notes='',mines=null;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function open(){root.classList.add('open');welcome.style.display='grid';desktop.style.display='none';win.style.display='none';startMenu.style.display='none';activeUser='';}
+ function close(){root.classList.remove('open');startMenu.style.display='none';}
+ function login(name){activeUser=name;welcome.style.display='none';desktop.style.display='block';taskLabel.textContent=name+' — Omni OS';}
+ function showWindow(name,html){title.textContent=name;content.innerHTML=html;win.style.display='flex';startMenu.style.display='none';}
+ function app(name){
+  if(!activeUser){open();return}
+  if(name==='computer')showWindow('My Computer','<h3>My Computer</h3><p>Welcome to Omni OS, '+esc(activeUser)+'.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div>💾 Local Disk (C:)</div><div>📁 My Documents</div><div>🖥️ Control Panel</div><div>🌐 Network</div></div><p style="margin-top:24px">Your personal Omni desktop.</p>');
+  else if(name==='notepad')showWindow('Untitled - Notepad','<textarea id="os-notes" style="width:100%;height:100%;min-height:250px;resize:none" placeholder="Start typing...">'+esc(notes)+'</textarea>');
+  else if(name==='calculator')showWindow('Calculator','<div style="max-width:260px;margin:auto"><input id="os-calc" value="0" readonly style="width:100%;padding:10px;text-align:right;font-size:22px;margin-bottom:8px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">'+['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C'].map(k=>'<button data-calc="'+k+'" style="padding:12px">'+k+'</button>').join('')+'</div></div>');
+  else if(name==='minesweeper')newMines();
+ }
+ function newMines(){
+  const n=9,bombs=new Set();while(bombs.size<10)bombs.add(Math.floor(Math.random()*n*n));
+  mines={n,bombs,open:new Set(),flags:new Set(),over:false};
+  showWindow('Minesweeper','<div style="text-align:center"><b>💣 10</b> &nbsp; <button id="os-ms-new">New game</button><div class="ms-grid">'+Array.from({length:n*n},(_,i)=>'<button class="ms-cell" data-ms="'+i+'"></button>').join('')+'</div><small>Left-click to reveal · Right-click to flag</small></div>');
+  const draw=()=>{content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;if(mines.open.has(i)){b.classList.add('revealed');if(mines.bombs.has(i)){b.textContent='✹';b.style.color='red'}else{const x=i%n,y=Math.floor(i/n);let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<n&&y+dy>=0&&y+dy<n&&mines.bombs.has((y+dy)*n+x+dx))c++;b.textContent=c||''}}else b.textContent=mines.flags.has(i)?'⚑':''})};
+  content.querySelectorAll('[data-ms]').forEach(b=>{b.addEventListener('click',()=>{if(mines.over)return;const i=+b.dataset.ms;if(mines.flags.has(i))return;if(mines.bombs.has(i)){mines.open.add(i);mines.over=true;draw();taskLabel.textContent='Boom! Start a new game.';return}mines.open.add(i);draw()});b.addEventListener('contextmenu',e=>{e.preventDefault();if(!mines.over){const i=+b.dataset.ms;mines.flags.has(i)?mines.flags.delete(i):mines.flags.add(i);draw()}})});
+  content.querySelector('#os-ms-new').onclick=newMines;
+ }
+ root.addEventListener('click',e=>{
+  const user=e.target.closest('[data-os-user]');if(user){login(user.dataset.osUser);return}
+  const launch=e.target.closest('[data-os-app]');if(launch){app(launch.dataset.osApp);return}
+  if(e.target.closest('#os-start')){startMenu.style.display=startMenu.style.display==='block'?'none':'block';return}
+  if(e.target.closest('#os-window-close')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none';return}
+  if(e.target.closest('#os-logoff')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
+  if(e.target.closest('#os-shutdown')){close();return}
+  const calc=e.target.closest('[data-calc]');if(calc){const input=content.querySelector('#os-calc'),k=calc.dataset.calc;try{if(k==='C')input.value='0';else if(k==='=')input.value=String(Function('return ('+input.value.replace(/[÷×−]/g,c=>({'÷':'/','×':'*','−':'-'}[c]))+')')());else input.value=input.value==='0'?k:input.value+k}catch{input.value='Error'}}
+ });
+ root.addEventListener('keydown',e=>{if(e.target.id==='os-notes')notes=e.target.value});
+ root.querySelector('#os-window-close').addEventListener('click',()=>{if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none'});
+ const tick=()=>{clock.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
+ window.omniOS={open,close};
+})();
+
+});
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),view=$('#view'),world=$('#world');
@@ -1551,47 +1597,5 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  <div class="os-taskbar"><button class="os-start" id="os-start">◉ Start</button><span id="os-task-label">Welcome to Omni OS</span><span class="os-clock" id="os-clock"></span></div>
 </div>
 
-<script>
-(()=>{
- const root=document.getElementById('omni-os');if(!root)return;
- const welcome=root.querySelector('#os-welcome'),desktop=root.querySelector('#os-desktop'),
-  win=root.querySelector('#os-window'),title=root.querySelector('#os-window-title'),
-  content=root.querySelector('#os-window-content'),startMenu=root.querySelector('#os-startmenu'),
-  taskLabel=root.querySelector('#os-task-label'),clock=root.querySelector('#os-clock');
- let activeUser='',notes='',mines=null;
- const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function open(){root.classList.add('open');welcome.style.display='grid';desktop.style.display='none';win.style.display='none';startMenu.style.display='none';activeUser='';}
- function close(){root.classList.remove('open');startMenu.style.display='none';}
- function login(name){activeUser=name;welcome.style.display='none';desktop.style.display='block';taskLabel.textContent=name+' — Omni OS';}
- function showWindow(name,html){title.textContent=name;content.innerHTML=html;win.style.display='flex';startMenu.style.display='none';}
- function app(name){
-  if(!activeUser){open();return}
-  if(name==='computer')showWindow('My Computer','<h3>My Computer</h3><p>Welcome to Omni OS, '+esc(activeUser)+'.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div>💾 Local Disk (C:)</div><div>📁 My Documents</div><div>🖥️ Control Panel</div><div>🌐 Network</div></div><p style="margin-top:24px">Your personal Omni desktop.</p>');
-  else if(name==='notepad')showWindow('Untitled - Notepad','<textarea id="os-notes" style="width:100%;height:100%;min-height:250px;resize:none" placeholder="Start typing...">'+esc(notes)+'</textarea>');
-  else if(name==='calculator')showWindow('Calculator','<div style="max-width:260px;margin:auto"><input id="os-calc" value="0" readonly style="width:100%;padding:10px;text-align:right;font-size:22px;margin-bottom:8px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">'+['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C'].map(k=>'<button data-calc="'+k+'" style="padding:12px">'+k+'</button>').join('')+'</div></div>');
-  else if(name==='minesweeper')newMines();
- }
- function newMines(){
-  const n=9,bombs=new Set();while(bombs.size<10)bombs.add(Math.floor(Math.random()*n*n));
-  mines={n,bombs,open:new Set(),flags:new Set(),over:false};
-  showWindow('Minesweeper','<div style="text-align:center"><b>💣 10</b> &nbsp; <button id="os-ms-new">New game</button><div class="ms-grid">'+Array.from({length:n*n},(_,i)=>'<button class="ms-cell" data-ms="'+i+'"></button>').join('')+'</div><small>Left-click to reveal · Right-click to flag</small></div>');
-  const draw=()=>{content.querySelectorAll('[data-ms]').forEach(b=>{const i=+b.dataset.ms;if(mines.open.has(i)){b.classList.add('revealed');if(mines.bombs.has(i)){b.textContent='✹';b.style.color='red'}else{const x=i%n,y=Math.floor(i/n);let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<n&&y+dy>=0&&y+dy<n&&mines.bombs.has((y+dy)*n+x+dx))c++;b.textContent=c||''}}else b.textContent=mines.flags.has(i)?'⚑':''})};
-  content.querySelectorAll('[data-ms]').forEach(b=>{b.addEventListener('click',()=>{if(mines.over)return;const i=+b.dataset.ms;if(mines.flags.has(i))return;if(mines.bombs.has(i)){mines.open.add(i);mines.over=true;draw();taskLabel.textContent='Boom! Start a new game.';return}mines.open.add(i);draw()});b.addEventListener('contextmenu',e=>{e.preventDefault();if(!mines.over){const i=+b.dataset.ms;mines.flags.has(i)?mines.flags.delete(i):mines.flags.add(i);draw()}})});
-  content.querySelector('#os-ms-new').onclick=newMines;
- }
- root.addEventListener('click',e=>{
-  const user=e.target.closest('[data-os-user]');if(user){login(user.dataset.osUser);return}
-  const launch=e.target.closest('[data-os-app]');if(launch){app(launch.dataset.osApp);return}
-  if(e.target.closest('#os-start')){startMenu.style.display=startMenu.style.display==='block'?'none':'block';return}
-  if(e.target.closest('#os-window-close')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none';return}
-  if(e.target.closest('#os-logoff')){if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
-  if(e.target.closest('#os-shutdown')){close();return}
-  const calc=e.target.closest('[data-calc]');if(calc){const input=content.querySelector('#os-calc'),k=calc.dataset.calc;try{if(k==='C')input.value='0';else if(k==='=')input.value=String(Function('return ('+input.value.replace(/[÷×−]/g,c=>({'÷':'/','×':'*','−':'-'}[c]))+')')());else input.value=input.value==='0'?k:input.value+k}catch{input.value='Error'}}
- });
- root.addEventListener('keydown',e=>{if(e.target.id==='os-notes')notes=e.target.value});
- root.querySelector('#os-window-close').addEventListener('click',()=>{if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none'});
- const tick=()=>{clock.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
- window.omniOS={open,close};
-})();
-</script>
+
 </body></html>
