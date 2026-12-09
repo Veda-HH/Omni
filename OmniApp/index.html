@@ -1385,6 +1385,12 @@ function positionOmniOnMonitor(){
  const root=document.getElementById('omni-os'),mesh=window.omniMonitorMesh;
  if(!root||!root.classList.contains('open')||!mesh||!R||!cam){if(root)root.style.transform='translate(-200vw,-200vh)';return}
  mesh.updateWorldMatrix(true,false);cam.updateMatrixWorld();
+ // The DOM screen is projected over the WebGL canvas, so explicitly test
+ // line of sight before showing it. Sample the center and inset screen corners.
+ const ray=new THREE.Raycaster(),samples=[[0,0],[-.42,.24],[.42,.24],[-.42,-.24],[.42,-.24],[0,.24],[0,-.24],[-.42,0],[.42,0]];
+ const blocked=samples.some(([x,y])=>{const target=mesh.localToWorld(new THREE.Vector3(x,y,.004)),delta=target.clone().sub(cam.position),distance=delta.length();ray.set(cam.position,delta.normalize());ray.near=0;ray.far=Math.max(0,distance-.025);return sc.children.some(obj=>ray.intersectObject(obj,true).length>0)});
+ if(blocked){root.style.visibility='hidden';return}
+ root.style.visibility='visible';
  const w=940,h=580,eps=.003;
  const pts=[[-.47,.29,eps],[.47,.29,eps],[.47,-.29,eps],[-.47,-.29,eps]].map(([x,y,z])=>{const v=new THREE.Vector3(x,y,z).applyMatrix4(mesh.matrixWorld).project(cam);return {x:(v.x*.5+.5)*innerWidth,y:(-.5*v.y+.5)*innerHeight,z:v.z}});
  if(pts.some(p=>p.z<-1||p.z>1)||pts.every(p=>p.x<0)||pts.every(p=>p.x>innerWidth)||pts.every(p=>p.y<0)||pts.every(p=>p.y>innerHeight)){root.style.transform='translate(-200vw,-200vh)';return}
