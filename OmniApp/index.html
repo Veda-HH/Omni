@@ -1147,7 +1147,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  <p>Your private workspace. Sign in to continue.</p>
  <label for="og-email">Email</label><input id="og-email" type="email" autocomplete="username" value="${OWNER_EMAIL}" readonly>
  <div class="og-actions"><button id="og-send">Email me a code</button></div>
- <div id="og-code-wrap" hidden><label for="og-code">One-time code</label><input id="og-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code">
+ <div id="og-code-wrap" hidden><label for="og-code">One-time code</label><input id="og-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter the 8-digit code">
  <div class="og-actions"><button id="og-verify">Verify code</button><button id="og-resend" class="secondary">Send another code</button></div></div>
  <div id="og-msg" role="status">A one-time sign-in code will be sent to the authorized email address.</div></div></div>
  <div id="omni-sync" hidden><span id="omni-sync-label">Connecting…</span><button id="omni-reload" hidden>Load latest</button><button id="omni-signout">Sign out</button></div>`);
@@ -1165,7 +1165,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  }
  async function verifyCode(){
   const token=code.value.trim();
-  if(!/^\d{6}$/.test(token)){say('Enter the 6-digit code from your email.');return}
+  if(!/^\d{8}$/.test(token)){say('Enter the 8-digit code from your email.');return}
   setBusy(true);say('Verifying your code…');
   const {data,error}=await client.auth.verifyOtp({email:OWNER_EMAIL,token,type:'email'});
   setBusy(false);
