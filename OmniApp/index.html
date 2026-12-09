@@ -329,10 +329,48 @@ td.fx{color:var(--ac);font-weight:700}
  #tools .g{flex-basis:48px;min-width:48px}
 }
 
+
+/* Touchscreen controls for 3D mode: deliberately hidden on desktop */
+#touch3d{display:none}
+@media(max-width:700px) and (pointer:coarse){
+ body.d3 #ov{display:none!important}
+ body.d3 #hud{display:none!important}
+ body.d3 #touch3d{display:block;position:fixed;inset:0;z-index:30;color:#fff;font:600 12px system-ui,sans-serif;pointer-events:none;user-select:none;-webkit-user-select:none}
+ body.d3 #go3{position:fixed;z-index:40;top:calc(8px + env(safe-area-inset-top,0px));right:8px;padding:9px 12px;font-size:13px}
+ body.d3 #bt,body.d3 #omni-online,body.d3 #sws{display:none!important}
+ #touch3d .t3-look{position:absolute;left:32%;right:28%;top:12%;bottom:28%;border:1px dashed rgba(255,255,255,.18);border-radius:22px;background:rgba(255,255,255,.025);pointer-events:auto;touch-action:none}
+ #touch3d .t3-look:after{content:'DRAG TO LOOK';position:absolute;top:9px;left:0;right:0;text-align:center;color:rgba(255,255,255,.55);font-size:10px;letter-spacing:1px;pointer-events:none}
+ #touch3d .t3-pad{position:absolute;bottom:calc(15px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;pointer-events:auto}
+ #touch3d .t3-move{left:12px;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px)}
+ #touch3d .t3-actions{right:12px;grid-template-columns:repeat(2,52px);grid-template-rows:repeat(3,46px)}
+ #touch3d button{border:1px solid rgba(255,255,255,.38);border-radius:13px;background:rgba(15,25,30,.72);color:white;font:700 11px system-ui,sans-serif;touch-action:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px}
+ #touch3d button:active,#touch3d button.on{background:rgba(255,115,72,.9)}
+ #touch3d .up{grid-column:2;grid-row:1}#touch3d .left{grid-column:1;grid-row:2}#touch3d .down{grid-column:2;grid-row:2}#touch3d .right{grid-column:3;grid-row:2}
+ #touch3d .t3-modes{position:absolute;top:calc(58px + env(safe-area-inset-top,0px));left:10px;display:flex;gap:6px;pointer-events:auto}
+ #touch3d .t3-modes button{padding:8px 10px}
+}
+@media(max-width:380px) and (pointer:coarse){
+ #touch3d .t3-move{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}
+ #touch3d .t3-actions{grid-template-columns:repeat(2,45px);grid-template-rows:repeat(3,42px)}
+}
+
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;700&display=swap"></head><body>
 <div id="view"><div id="world"></div></div>
 <canvas id="gl"></canvas>
 <div id="ov"><div><b>Drop in</b>Click to take control<br><small>If the cursor won’t lock, drag the mouse to look.</small></div></div>
+
+<div id="touch3d" aria-label="3D touchscreen controls">
+ <div id="t3-look" class="t3-look" aria-label="Drag to look around"></div>
+ <div class="t3-modes"><button type="button" data-mode="fly">Fly: Off</button><button type="button" data-mode="third">View: 1st</button></div>
+ <div class="t3-pad t3-move">
+  <button class="up" data-key="KeyW">▲</button><button class="left" data-key="KeyA">◀</button><button class="down" data-key="KeyS">▼</button><button class="right" data-key="KeyD">▶</button>
+ </div>
+ <div class="t3-pad t3-actions">
+  <button data-key="Space">Jump</button><button data-key="ShiftLeft">Sprint</button>
+  <button data-key="KeyC">Crouch</button><button data-action="edit">Edit</button>
+  <button data-action="sticky">Sticky</button><button data-mode="third">3rd person</button>
+ </div>
+</div>
 <div id="top">
  <div class="pill logo">omni<i>.</i></div>
  <div class="pill" id="bt">Product roadmap</div>
@@ -1166,6 +1204,32 @@ function enter3(){if(!R)init3();const b=view.getBoundingClientRect();ox=(innerWi
 function exit3(){mode2=true;document.body.classList.remove('d3');document.exitPointerLock&&document.exitPointerLock();gl.style.display='none';ov.style.display='none';$('#hud').style.display='none';
  ['#tools','#zoom','#hint2d','#sws'].forEach(s=>$(s).style.display='');$('#tools').style.display='flex';$('#zoom').style.display='flex';$('#sws').style.display='flex';$('#go3').textContent='Enter 3D';$('#bt').textContent='Product roadmap'}
 $('#go3').onclick=()=>mode2?enter3():exit3();
+
+/* Mobile 3D input: hold movement buttons, drag the look area, tap actions. */
+(()=>{
+ const root=$('#touch3d');if(!root)return;
+ const active=new Map();let look=null;
+ const clear=el=>{const k=el.dataset.key;if(k)keys[k]=0;el.classList.remove('on')};
+ root.querySelectorAll('[data-key]').forEach(el=>{
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);keys[el.dataset.key]=1;el.classList.add('on')});
+  const end=e=>{e.preventDefault();clear(el)};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',()=>clear(el));
+ });
+ const lookEl=$('#t3-look');
+ lookEl.addEventListener('pointerdown',e=>{e.preventDefault();look={id:e.pointerId,x:e.clientX,y:e.clientY};lookEl.setPointerCapture(e.pointerId)});
+ lookEl.addEventListener('pointermove',e=>{if(!look||look.id!==e.pointerId)return;e.preventDefault();const dx=e.clientX-look.x,dy=e.clientY-look.y;P.yaw-=dx*.006;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-dy*.006));look.x=e.clientX;look.y=e.clientY});
+ const endLook=e=>{if(look&&look.id===e.pointerId)look=null};
+ lookEl.addEventListener('pointerup',endLook);lookEl.addEventListener('pointercancel',endLook);lookEl.addEventListener('lostpointercapture',()=>look=null);
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode==='fly'){P.fly=!P.fly;root.querySelectorAll('[data-mode=fly]').forEach(x=>{x.textContent='Fly: '+(P.fly?'On':'Off');x.classList.toggle('on',P.fly)})}
+  if(b.dataset.mode==='third'){P.tp=!P.tp;root.querySelectorAll('[data-mode=third]').forEach(x=>{x.textContent=P.tp?'View: 3rd':'View: 1st';x.classList.toggle('on',P.tp)})}
+  if(b.dataset.action==='edit')edit3();
+  if(b.dataset.action==='sticky')stick3();
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){root.querySelectorAll('[data-key]').forEach(clear);look=null}});
+})();
+
 ov.onclick=()=>{ov.style.display='none';try{gl.requestPointerLock()}catch(e){}};
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&!mode2)ov.style.display='grid'});
 gl.addEventListener('mousedown',()=>dragL=true);addEventListener('mouseup',()=>dragL=false);
