@@ -370,8 +370,8 @@ td.fx{color:var(--ac);font-weight:700}
 #mb-actions .primary{background:var(--ac);color:white;border-color:var(--ac)}
 .mb-preview{background:rgba(14,124,102,.10);border:2px solid var(--ac);clip-path:polygon(var(--mb-poly));}
 
-#mb-mobile-launch{display:none}
-@media(max-width:700px){#mb-mobile-launch{display:block;position:fixed;z-index:8;left:66px;top:calc(66px + env(safe-area-inset-top,0px));border:1px solid var(--bd);border-radius:12px;background:var(--ui);color:var(--tx);font:700 12px system-ui,sans-serif;padding:10px 12px;box-shadow:0 4px 16px #0002}}
+#mb-mobile-launch{display:block;position:fixed;z-index:8;left:8px;top:calc(66px + env(safe-area-inset-top,0px));border:1px solid var(--bd);border-radius:12px;background:var(--ui);color:var(--tx);font:700 12px system-ui,sans-serif;padding:10px 12px;box-shadow:0 4px 16px #0002}
+@media(max-width:700px){#mb-mobile-launch{left:66px}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;700&display=swap"></head><body>
 <div id="view"><div id="world"></div></div>
 <canvas id="gl"></canvas>
