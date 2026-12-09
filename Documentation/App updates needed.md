@@ -1,5 +1,20 @@
 # App updates needed
 
+## 2026-12-09 collaboration and persistence update
+
+- [x] Verified the live database currently contains one workspace, one owner membership, and one non-empty shared board record. The board record was at version 4 and contained 7 items at the time of verification.
+- [x] Applied an Auth signup-trigger update allowing only `setless04@gmail.com` and `bakunasjay@gmail.com`; all other email addresses remain blocked.
+- [x] Applied `public.join_omni_workspace()`, which checks the authenticated email against that allowlist, locates the workspace owned by `setless04@gmail.com`, and adds the approved second user as a member.
+- [x] Updated the login gate to accept either approved email and use the 8-digit email OTP.
+- [x] Added Supabase Realtime Broadcast cursor messages, remote cursor labels, and presence tracking to the app source.
+- [ ] Verify the new Cloudflare production build completes.
+- [ ] Test live cursors in two separate browsers/devices.
+- [ ] Have `bakunasjay@gmail.com` request an 8-digit code, sign in, and confirm membership and shared-board access.
+- [ ] Test a board edit from each account, refresh both sessions, and confirm the saved board persists.
+- [ ] Commit the applied SQL changes as a tracked migration before the next schema change. The SQL has been applied to the project, but the migration file has not yet been added to the repository.
+
+**Persistence finding:** the shared board is already stored in Supabase, not just in browser storage. Current app saves use localStorage as a local recovery copy plus a version-checked update to `public.board_states`. The database query confirmed a populated JSONB board record. This is a positive verification of current storage, not yet a full two-user durability test.
+
 This is the living checklist of changes required to turn the current HTML Omni board into the shared, persistent Omni app. Keep this file updated as requirements are agreed, implemented, or deferred.
 
 ## Current target
