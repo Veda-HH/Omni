@@ -99,19 +99,19 @@ When a remote board is empty/does not have the expected `items` array, the app c
 
 On edits:
 - The app retains a local browser backup.
-- It debounces remote saves (currently 500 ms).
+- It debounces remote saves (currently 700 ms) and retries temporary network/server failures with bounded exponential backoff; browser reconnect triggers a prompt retry.
 - It updates `board_states` only when the stored version equals the client's last-known version.
 - A successful database response advances the local version and shows a saved status.
 - A version mismatch shows a conflict and offers a Load latest action. Do not silently overwrite another user's newer data.
 
-**Known limitation:** this is whole-board snapshot synchronization, not field-level collaborative editing or automatic conflict merging. If two users edit concurrently, a conflict can occur. Preserve the conflict protection unless a robust merge strategy is designed and tested.
+**Known limitation:** this is whole-board snapshot synchronization, not field-level collaborative editing. The client attempts a three-way merge for edits to different items/settings; simultaneous changes to the same item/setting remain explicit conflicts and offer Load latest.
 
 **Verification already performed:** a database query confirmed that the production Supabase project had one workspace, one owner membership, and a populated JSONB board row. At the time of that check the board was at version 4 and contained 7 items. This confirms data exists in the database, but does not replace end-to-end testing of edits, refreshes, and both accounts.
 
 ## 5. Live cursors
 
 The app source contains Supabase Realtime Broadcast cursor handling:
-- Pointer movement is throttled to roughly one message every 45 ms.
+- Pointer movement is throttled to roughly one message every 50 ms.
 - Cursor coordinates are converted using the existing board coordinate helper `W(e)`.
 - The remote cursor is rendered as a pointer and name label inside the board/world element.
 - The current UI assigns a green cursor to `setless04@gmail.com` and an orange cursor to the other approved account.
@@ -208,7 +208,7 @@ Before marking the collaboration work complete, test all of the following:
 - The online-user indicator has been added to source but needs two-user Presence testing.
 - The second account's authorization path has been added but the second user still needs to complete OTP registration and sign-in.
 - Supabase has a populated board record, but end-to-end durability and simultaneous editing still need testing.
-- A successful GitHub commit is not proof of a successful Cloudflare deployment.
+- A successful GitHub commit is not proof of a successful Cloudflare deployment. The current retry-save update is deployed as Worker version 76 at 100% traffic (2026-12-09 22:05:47 UTC).
 - The app is not yet fully offline/self-hosted. It currently depends on Cloudflare, Supabase, and some external browser-loaded libraries.
 
 **When continuing work, first inspect the current code and migrations, then make the smallest safe change, test it, and update the documentation.**
