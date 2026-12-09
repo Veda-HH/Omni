@@ -293,3 +293,16 @@ When working on this app:
 - [x] Keep the 2D return button visible in 3D mode by pinning it to the top-right with a higher stacking order, clear of the Magic Building toolbar.
 - [x] Restore the Enter 3D / Back to 2D toggle on mobile while keeping it hidden in the normal 2D mobile layout.
 - [ ] Browser-test floor and ceiling highlighting/color application and the 2D return control on desktop and mobile.
+
+
+## Omni OS — desk computers (2026-12-09)
+
+- [x] Add a complete desktop PC model automatically to every Magic Building desk, including desks already placed.
+- [x] Add an interactable Omni OS entry point: aim at a desk PC and press **E**.
+- [x] Add an Omni OS account-selection screen with Veda and Psych profiles.
+- [x] Add an XP-inspired desktop, icons, Start menu, taskbar, clock, application windows, and close controls.
+- [x] Add first-pass My Computer, Notepad, Calculator, and playable Minesweeper applications.
+- [ ] Browser-test PC visibility and interaction on every desk, account switching/logoff, keyboard focus, Minesweeper, and returning to 3D.
+- [ ] Persist per-account desktop files, settings, and app state; current OS session is a first-pass local simulation and does not yet save files remotely.
+
+**Implementation note:** Omni OS currently opens as a full-screen interactive desktop overlay when using a desk in 3D. The physical PC hardware is rendered on every desk automatically, including previously saved desks. The operating system is a shared design across all desk PCs; each login is a separate profile selection, but persistent per-user storage and direct Supabase integration remain future work.
