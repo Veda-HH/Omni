@@ -311,9 +311,16 @@ When working on this app:
 
 ## Omni OS follow-up — windowed monitor and games
 - [x] Move the Enter 2D / Back to 2D control lower so it no longer overlaps the top-right controls.
-- [x] Make Omni OS open as a centered, windowed monitor view instead of taking over the full screen.
-- [x] Add an explicit Full screen / Windowed toggle in the bottom-right area of the computer display.
+- [x] Remove the separate floating OS window and render the interactive Omni OS DOM directly over the 3D monitor screen using a camera-projected screen transform.
+- [x] Keep OS interaction aligned to the physical monitor as the 3D camera moves; remove the misleading fullscreen/windowed control.
 - [x] Rework Minesweeper: safe first click, adjacent-number calculation, empty-cell flood reveal, flagging, loss/win states, and restart.
 - [x] Add Tetris with rotation, movement, soft/hard drop, line clearing, scoring, pause, restart, and touch controls.
-- [ ] Browser-test the monitor window/fullscreen toggle at desktop and mobile sizes.
+- [ ] Browser-test monitor-screen alignment and pointer interaction at desktop and mobile sizes, including different camera angles and distances.
 - [ ] Browser-test Minesweeper (first-click safety, flood reveal, flags, win/loss, restart) and Tetris (keyboard/touch controls, rotation, line clearing, pause, game over, restart).
+
+
+## Omni OS correction — render on the physical monitor
+- [x] Replace the centered popup with a perspective-projected interactive OS surface aligned to the 3D monitor mesh.
+- [x] Project the monitor's four screen corners into viewport coordinates each 3D frame, so the OS follows camera movement and perspective.
+- [x] Remove the fullscreen toggle; the physical monitor is the OS display.
+- [ ] Browser-test alignment, click targets, and clipping at multiple viewing angles/distances and on mobile.
