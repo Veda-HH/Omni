@@ -215,7 +215,7 @@ When working on this app:
 - [x] Add a fixed center-screen crosshair in 3D mode.
 - [x] Highlight the object currently under the crosshair with a yellow outline.
 - [x] Add Select, Move, and Delete modes for 3D interaction.
-- [x] Change Door, Window, Interior Wall, and Furniture controls into placement modes: selecting a tool arms placement; the user must aim at the building floor and click/tap to place it.
+- [x] Change Door, Window, Interior Wall, Furniture, and 3D Sticky controls into placement modes: selecting a tool arms placement; the user must aim at the target floor and click/tap to place it.
 - [x] Add a mobile Select / Place action button so touch users can confirm the crosshair action.
 - [ ] Browser-test desktop pointer-lock selection and placement, mobile selection and placement, and saved changes after reload.
 - [ ] Add a visible placement preview/ghost before confirmation.
