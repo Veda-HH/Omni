@@ -355,3 +355,10 @@ When working on this app:
 - [x] Add 3D line-of-sight raycasts from the camera to nine points across the physical monitor display before rendering the projected Omni OS overlay.
 - [x] Hide the DOM monitor overlay whenever scene geometry blocks any sampled sightline; restore it when the monitor is visible again.
 - [ ] Browser-test walking behind walls, looking around wall edges, approaching the monitor, and confirming the overlay returns when unobstructed.
+
+
+## Magic Building doorway clearance (2026-12-09)
+
+- [x] Widened the wall cutout around each door from 1.58 to 1.90 world units so wall ends no longer intrude into the door frame.
+- [x] Widened and repositioned both jambs, lintel, hinge, and door leaf to fit the revised opening.
+- [ ] Browser-test doors on different wall orientations and near building corners; verify walking through and opening/closing doors.
