@@ -331,3 +331,12 @@ When working on this app:
 - [x] Prevent those game keys from also reaching the 3D movement controls.
 - [x] Focus the playfield on launch and remove the keyboard listener when Tetris closes, restarts, or is replaced.
 - [ ] Browser-test all keyboard controls, repeated restarts, and switching between Tetris and other OS apps.
+
+
+## Magic Building and computer-view polish (2026-12-09)
+
+- [x] Remove the standalone top-left Magic Building launch button and place Magic Building inside the Widgets group flyout.
+- [x] Make the 2D Magic Building item transparent outside its actual polygon so the rectangular item background no longer obscures the building outline.
+- [x] Raise the seated player position and eye height so the camera is closer to monitor level.
+- [x] Apply a slight camera zoom when Omni OS opens from the physical monitor, and restore the normal field of view when Omni OS closes.
+- [ ] Browser-test the Widgets flyout launch, irregular building footprints at different zoom levels, chair sitting/standing and monitor eye line, monitor click zoom, and zoom reset after OS close.
