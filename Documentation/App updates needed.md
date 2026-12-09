@@ -362,3 +362,10 @@ When working on this app:
 - [x] Widened the wall cutout around each door from 1.58 to 1.90 world units so wall ends no longer intrude into the door frame.
 - [x] Widened and repositioned both jambs, lintel, hinge, and door leaf to fit the revised opening.
 - [ ] Browser-test doors on different wall orientations and near building corners; verify walking through and opening/closing doors.
+
+
+## Doorway wall-end alignment (2026-12-09)
+
+- [x] Replaced the guessed doorway clearance with an explicit hardcoded wall termination at the outside edges of the doorframe jambs.
+- [x] Boundary is tied directly to the visible frame geometry: jamb centers at +/-0.90 units with 0.09-unit width, so wall segments terminate at +/-0.945 units from the door center along the wall.
+- [ ] Browser-test existing and newly placed doors on all wall orientations; verify wall ends meet the frame without poking through and player can still pass.
