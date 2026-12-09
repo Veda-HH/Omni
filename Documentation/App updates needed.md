@@ -153,3 +153,14 @@ When working on this app:
 - [x] Added `Documentation/Claude Handoff - Omni collaboration.md` with the current architecture, account rules, persistence behavior, Realtime cursors/presence, deployment workflow, known limitations, and end-to-end acceptance tests. Claude should read this before making further changes.
 
 - [x] Updated the approved second account from `bakunasjay@gmail.com` to `bakunasjae@gmail.com` in the frontend and Supabase Auth/join authorization; tracked migration: `supabase/migrations/20261209090000_update_omni_member_email.sql`.
+
+
+## Collaboration performance and history update (2026-12-09)
+- [x] Stop treating ordinary canvas panning / empty pointer releases as board edits; per-user viewport position is no longer included in the shared board snapshot.
+- [x] Keep remote board saves debounced and serialized so a second save cannot race an in-flight save.
+- [x] Add a three-way merge for simultaneous edits to different board items and different background settings; same-item conflicts remain explicit and offer Load latest rather than silently overwriting.
+- [x] Add shared `public.board_history` snapshots with workspace-member-only read access and Realtime INSERT notifications; the app shows the latest 30 updates and the current history count.
+- [x] Broadcast each user's cursor skin separately from board saves.
+- [x] Add background state to the normal shared board save/load path; background changes are part of `B` and should now propagate with board updates.
+- [ ] Verify the behavior in two separate authenticated browsers: cursor-only movement causes no board save, simultaneous edits to different items merge, same-item conflicts remain visible, history appears for both users, cursor skins are visible remotely, and background color/grid changes sync.
+- [ ] Confirm Cloudflare production deployment succeeds and test the deployed app.
