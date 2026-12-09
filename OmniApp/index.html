@@ -1207,7 +1207,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    remoteVersion=Number(saved.version);remoteBase=initial;
    load(initial);
   }
-  remoteDirty=false;remoteReady=true;
+  remoteDirty=false;const userSeed=Array.from(user.id).reduce((n,ch)=>(n+ch.charCodeAt(0))%997,0);uid=Math.max(uid,Date.now()*1000+userSeed);remoteReady=true;
   gate.hidden=true;syncBox.hidden=false;status('Connected · synced');await refreshHistory();
   if(channel)await client.removeChannel(channel);
   channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-style'},({payload})=>{if(!payload||payload.userId===user.id)return;const node=remoteCursors.get(payload.userId);if(node)drawRemoteCursor({userId:payload.userId,x:parseFloat(node.style.left),y:parseFloat(node.style.top),name:node.querySelector('.name').textContent,color:getComputedStyle(node).getPropertyValue('--cursor-color'),skin:payload.skin})}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'board_history',filter:'workspace_id=eq.'+workspaceId},()=>refreshHistory()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
