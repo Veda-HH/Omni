@@ -7,7 +7,7 @@
 - [x] Applied `public.join_omni_workspace()`, which checks the authenticated email against that allowlist, locates the workspace owned by `setless04@gmail.com`, and adds the approved second user as a member.
 - [x] Updated the login gate to accept either approved email and use the 8-digit email OTP.
 - [x] Added Supabase Realtime Broadcast cursor messages, remote cursor labels, and presence tracking to the app source.
-- [ ] Verify the new Cloudflare production build completes.
+- [x] Verify the Cloudflare production build completes for the latest retry-save code (deployment version 76, 100% traffic, created 2026-12-09 22:05:47 UTC).
 - [ ] Test live cursors in two separate browsers/devices.
 - [ ] Have `bakunasjae@gmail.com` request an 8-digit code, sign in, and confirm membership and shared-board access.
 - [ ] Test a board edit from each account, refresh both sessions, and confirm the saved board persists.
@@ -20,10 +20,10 @@ This is the living checklist of changes required to turn the current HTML Omni b
 ## Current target
 
 - [x] Keep the existing HTML app as the starting point. Do not rewrite it in another language or replace its interface just to get Level 1 working. The current file is now stored at `OmniApp/index.html`.
-- [ ] Get the app online for free and make it accessible to Veda and Psych.
-- [ ] Make board data persistent and shared between both users.
-- [ ] Support **live synchronization**: when one person changes the board, the other person's open app should receive and display the change automatically, without refreshing.
-- [ ] Keep access private to individually authenticated users who have been invited. The app URL itself must not grant access.
+- [x] Get the app online and make it accessible to the two approved users (Cloudflare Worker + Supabase Auth).
+- [x] Make board data persistent and shared between both approved users in Supabase.
+- [x] Support **live synchronization** through Supabase Realtime; distinct-item/background edits can merge, while same-item conflicts remain explicit.
+- [x] Keep access private to the two database-allowlisted authenticated users. The app URL alone does not grant board access.
 
 ## Implemented foundation (2026-12-08)
 
@@ -44,24 +44,24 @@ This is the living checklist of changes required to turn the current HTML Omni b
 
 - [x] Kept the current browser `localStorage` key `omni1` (and `plane1` fallback) as a local recovery/migration source. Existing local data is read only when the remote board is empty and is not deleted.
 - [x] Connected the app to the shared Supabase board for authenticated users; initial data is migrated from localStorage only if the remote board is empty.
-- [ ] Keep the existing board structure and serialization logic where practical. The current `dump()` function serializes `items`, `LK`, `B`, `uid`, `px`, `py`, and `z`; the current `load()` function rebuilds the board from that data.
-- [ ] On startup, authenticate the user, retrieve the shared board, and then load it into the existing app. The current HTML currently builds starter/demo objects before it checks localStorage; the new startup flow must wait for the authenticated shared-board result before showing/seeding a board.
+- [x] Preserve the current board structure and serialization logic; `dump()`/`load()` retain the existing item/link/background schema.
+- [x] On startup, authenticate the user, retrieve the shared board, and load it before enabling the authenticated app.
 - [x] App edits continue to save locally and are also written to Supabase with a version check; remote saves are confirmed before the sync indicator reports success.
-- [ ] Do not let first-run starter content overwrite an existing shared board.
+- [x] Do not let first-run starter content overwrite an existing shared board; initialize from local backup only when the remote board is empty.
 - [ ] Preserve the existing Copy board JSON and Load board JSON tools as manual backup/import options unless there is a clear reason to improve them.
 
 ### 2. Live synchronization between users
 
 - [x] Added a Supabase Realtime subscription for shared-board updates.
-- [ ] Apply incoming changes to the visible board without requiring a refresh.
-- [ ] Avoid infinite save/notification loops: applying a remote update must not immediately be treated as a new local edit and written back again.
+- [x] Apply incoming board changes to the visible board through the Realtime subscription without requiring a refresh.
+- [x] Applying a remote update uses the load path and does not immediately enqueue another board save.
 - [x] Added optimistic version checks to whole-board updates. A detected conflict is not overwritten silently; the app displays a Load latest action. Automatic merge is not implemented.
-- [ ] Show a useful connection/sync status, including when the app is offline, reconnecting, or unable to save.
+- [x] Show connection/sync status for connected, saving, saved, conflict, reconnecting, and failed-save states.
 - [x] Retry temporary network/server save failures with bounded exponential backoff; resume pending saves when the browser reconnects, while retaining the local recovery copy and not claiming success before database confirmation.
 
 ### 3. Accounts and privacy
 
-- [x] Added password-based sign-in/sign-up for the initial owner account. Psych account invitation/onboarding is not implemented yet.
+- [x] Added email one-time-code sign-in for the two approved accounts; the database enforces the same allowlist.
 - [x] Auth signup and `join_omni_workspace()` are restricted by database-side allowlists to `setless04@gmail.com` and `bakunasjae@gmail.com`; RLS restricts data to workspace members.
 - [ ] Enforce access rules in the database itself (for example, row-level security), not only by hiding UI or checking permissions in browser JavaScript.
 - [x] Only the Supabase publishable client key is in browser code; no service-role key is included.
@@ -138,12 +138,12 @@ When working on this app:
 - **Current app:** Existing single-file HTML app; retain it as the Level 1 starting point.
 - **Initial users:** Veda and Psych, with invited users potentially supported later.
 - **Immediate priority:** Level 1 only. Self-hosting and offline/local-network operation are later goals.
-- **Not done yet:** No hosting project or authentication accounts have been created. The database schema and security foundation exist, but no workspace or board data has been provisioned and the HTML app is not yet connected to Supabase. Live sync is not implemented.
+- **Current state:** Cloudflare Worker hosting and Supabase Auth/database are connected. One workspace, two memberships, one populated shared board, and shared edit history exist. Realtime sync, presence, cursor broadcast, conflict handling, and mobile controls are implemented in source. Real two-account and physical-device tests remain outstanding.
 
 
 ## Authentication update — email OTP
 - [x] Replace password sign-in and signup buttons with email one-time-code flow in OmniApp.
-- [ ] In Supabase Dashboard, change the **Magic Link** email template to display `{{ .Token }}` (and remove `{{ .ConfirmationURL }}`) so Supabase sends a numeric code rather than a clickable link.
+- [x] Configure the Supabase email template for numeric OTP delivery using `{{ .Token }}`; app expects an eight-digit code.
 - [ ] Test first-time owner account verification and subsequent OTP sign-ins.
 - [ ] Build secure invite/onboarding flow for Psych before expanding beyond the initial owner account.
 
@@ -163,7 +163,7 @@ When working on this app:
 - [x] Broadcast each user's cursor skin separately from board saves.
 - [x] Add background state to the normal shared board save/load path; background changes are part of `B` and should now propagate with board updates.
 - [ ] Verify the behavior in two separate authenticated browsers: cursor-only movement causes no board save, simultaneous edits to different items merge, same-item conflicts remain visible, history appears for both users, cursor skins are visible remotely, and background color/grid changes sync.
-- [ ] Confirm Cloudflare production deployment succeeds and test the deployed app.
+- [x] Confirm Cloudflare production deployment succeeds for the retry-save update; browser/end-to-end tests remain outstanding.
 
 
 ## Mobile compatibility update (2026-12-09)
