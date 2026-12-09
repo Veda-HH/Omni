@@ -208,3 +208,17 @@ When working on this app:
 - [ ] Test footprint editing, shared persistence between both accounts, and 3D collision on desktop and mobile.
 
 **Current limitation:** this is the first foundation, not the finished feature. The current generated building is a hollow perimeter shell with a floor. Door/window cut-outs, animated doors, interior partitions, finishes, and furniture are still pending; perimeter walls currently behave as solid collision barriers.
+
+
+## 3D crosshair interaction and manual placement (2026-12-09)
+
+- [x] Add a fixed center-screen crosshair in 3D mode.
+- [x] Highlight the object currently under the crosshair with a yellow outline.
+- [x] Add Select, Move, and Delete modes for 3D interaction.
+- [x] Change Door, Window, Interior Wall, and Furniture controls into placement modes: selecting a tool arms placement; the user must aim at the building floor and click/tap to place it.
+- [x] Add a mobile Select / Place action button so touch users can confirm the crosshair action.
+- [ ] Browser-test desktop pointer-lock selection and placement, mobile selection and placement, and saved changes after reload.
+- [ ] Add a visible placement preview/ghost before confirmation.
+- [ ] Extend moving and deleting to every 3D object type, and improve precision for wall-mounted objects.
+
+**Current interaction note:** the first implementation moves/deletes the newly added Magic Building parts (doors, windows, interior walls, furniture). Existing board items can be selected and deleted from the crosshair, but moving arbitrary existing board items in 3D is not yet implemented. Wallpaper and ceiling are immediate building settings, not placeable objects.
