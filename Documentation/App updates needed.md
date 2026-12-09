@@ -348,3 +348,10 @@ When working on this app:
 - [x] Removed the separate clipped HTML fill layer and moved both fill and outline into the same SVG polygon, ensuring the fill follows the exact building shape.
 - [x] Explicitly force the Magic Building item's own background to remain transparent.
 - [ ] Browser-test irregular/concave footprints, saved existing buildings, selection handles, and resize/edit behavior.
+
+
+## Monitor wall-occlusion correction (2026-12-09)
+
+- [x] Add 3D line-of-sight raycasts from the camera to nine points across the physical monitor display before rendering the projected Omni OS overlay.
+- [x] Hide the DOM monitor overlay whenever scene geometry blocks any sampled sightline; restore it when the monitor is visible again.
+- [ ] Browser-test walking behind walls, looking around wall edges, approaching the monitor, and confirming the overlay returns when unobstructed.
