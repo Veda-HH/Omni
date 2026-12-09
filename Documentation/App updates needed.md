@@ -279,6 +279,14 @@ When working on this app:
 **Implementation note:** placement previews are first-pass translucent geometry approximations rather than exact replicas of every final model. The existing confirmation click / mobile Place action remains the commit step. Surface highlighting uses the targeted mesh outline; angled wall collision and real-world browser interaction still require testing.
 
 
+
+
+## 3D toggle visibility and UI layering (2026-12-09)
+
+- [x] Move the Enter 3D / Back to 2D toggle outside the top-bar container so hiding or reflowing the top bar cannot hide the control.
+- [x] Keep the toggle visible on desktop and mobile in both 2D and 3D modes, above overlapping toolbars and panels.
+- [ ] Browser-test desktop and mobile layouts at narrow and wide viewport sizes; verify the toggle remains clickable and does not cover essential controls.
+
 ## Magic Building surface targeting and 2D return control (2026-12-09)
 
 - [x] Fix Bucket/Wall Color surface raycasting so Magic Building floor, ceiling, and wall meshes are tested directly as surface targets rather than being occluded by unrelated child meshes.
