@@ -223,3 +223,18 @@ When working on this app:
 - [ ] Improve precision for wall-mounted objects and add a placement preview/ghost before confirmation.
 
 **Current interaction note:** Move mode now supports existing board items on the ground plane and Magic Building parts within a building. Delete mode removes the whole board item or an individual Magic Building part. Wallpaper and ceiling are immediate building settings, not placeable objects.
+
+
+## Magic Building door/window interaction fixes (2026-12-09)
+
+- [x] Change new door and window placement to require aiming directly at a perimeter wall; store the selected wall segment and position along that segment.
+- [x] Render doors and windows aligned to the wall segment instead of as objects placed at an arbitrary floor point.
+- [x] Migrate previously saved doors/windows to the nearest perimeter wall when the building is rebuilt.
+- [x] Use **E** to open or close the door currently under the crosshair.
+- [x] Allow selecting a door/window, then dragging it along a wall with the mouse while in 3D pointer-lock mode; commit the new position on release.
+- [x] Allow **Backspace** or **Delete** to remove the currently selected Magic Building part.
+- [ ] Browser-test wall placement on every side of a building, door opening/closing, dragging along a wall, keyboard deletion, and persistence after reload.
+- [ ] Add proper wall cut-outs and collision-aware walk-through behavior for open doors; the current perimeter wall collision remains solid.
+- [ ] Test touch/mobile wall placement and editing; drag repositioning is currently a desktop mouse interaction.
+
+**Implementation note:** door/window placement now raycasts the actual perimeter wall meshes. Existing saved parts without wall attachment metadata are assigned to their nearest perimeter segment during 3D building reconstruction. Door animation is visual; a real doorway opening and pass-through collision behavior remain future work.
