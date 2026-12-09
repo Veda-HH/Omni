@@ -1146,30 +1146,31 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  <div id="omni-gate"><div class="og-card"><h1>omni<span style="color:#ff8b62">.</span></h1>
  <p>Your private workspace. Sign in to continue.</p>
  <label for="og-email">Email</label><input id="og-email" type="email" autocomplete="username" value="${OWNER_EMAIL}" readonly>
- <label for="og-password">Password</label><input id="og-password" type="password" autocomplete="current-password" placeholder="Your password">
- <div class="og-actions"><button id="og-login">Sign in</button><button id="og-signup" class="secondary">Create account</button></div>
- <div id="og-msg" role="status">Only the initial owner account is currently authorized. Email verification may be required.</div></div></div>
+ <div class="og-actions"><button id="og-send">Email me a code</button></div>
+ <div id="og-code-wrap" hidden><label for="og-code">One-time code</label><input id="og-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter the 6-digit code">
+ <div class="og-actions"><button id="og-verify">Verify code</button><button id="og-resend" class="secondary">Send another code</button></div></div>
+ <div id="og-msg" role="status">A one-time sign-in code will be sent to the authorized email address.</div></div></div>
  <div id="omni-sync" hidden><span id="omni-sync-label">Connecting…</span><button id="omni-reload" hidden>Load latest</button><button id="omni-signout">Sign out</button></div>`);
- const gate=document.querySelector('#omni-gate'),msg=document.querySelector('#og-msg'),email=document.querySelector('#og-email'),password=document.querySelector('#og-password'),syncBox=document.querySelector('#omni-sync'),syncLabel=document.querySelector('#omni-sync-label'),reloadBtn=document.querySelector('#omni-reload');
+ const gate=document.querySelector('#omni-gate'),msg=document.querySelector('#og-msg'),email=document.querySelector('#og-email'),code=document.querySelector('#og-code'),codeWrap=document.querySelector('#og-code-wrap'),sendBtn=document.querySelector('#og-send'),verifyBtn=document.querySelector('#og-verify'),resendBtn=document.querySelector('#og-resend'),syncBox=document.querySelector('#omni-sync'),syncLabel=document.querySelector('#omni-sync-label'),reloadBtn=document.querySelector('#omni-reload');
  const status=s=>{syncLabel.textContent=s;};
  const say=s=>{msg.textContent=s;};
- const setBusy=b=>{document.querySelector('#og-login').disabled=b;document.querySelector('#og-signup').disabled=b;};
- async function signUp(){
-  if(email.value.trim().toLowerCase()!==OWNER_EMAIL){say('This email is not authorized for Omni registration.');return}
-  if(password.value.length<8){say('Use a password with at least 8 characters.');return}
-  setBusy(true);say('Creating your secure account…');
-  const {data,error}=await client.auth.signUp({email:OWNER_EMAIL,password:password.value,options:{emailRedirectTo:window.location.origin}});
+ const setBusy=b=>{sendBtn.disabled=b;verifyBtn.disabled=b;resendBtn.disabled=b;};
+ async function sendCode(){
+  if(email.value.trim().toLowerCase()!==OWNER_EMAIL){say('This email is not authorized for Omni.');return}
+  setBusy(true);say('Sending your one-time code…');
+  const {error}=await client.auth.signInWithOtp({email:OWNER_EMAIL,options:{shouldCreateUser:true}});
   setBusy(false);
   if(error){say(error.message);return}
-  if(data.session){await enter(data.session.user)}
-  else say('Account created. Check your email for the verification link, then return here and sign in.');
+  codeWrap.hidden=false;code.focus();say('Check your email and enter the 6-digit code.');
  }
- async function signIn(){
-  if(password.value.length<1){say('Enter your password.');return}
-  setBusy(true);say('Signing in…');
-  const {data,error}=await client.auth.signInWithPassword({email:OWNER_EMAIL,password:password.value});
+ async function verifyCode(){
+  const token=code.value.trim();
+  if(!/^\d{6}$/.test(token)){say('Enter the 6-digit code from your email.');return}
+  setBusy(true);say('Verifying your code…');
+  const {data,error}=await client.auth.verifyOtp({email:OWNER_EMAIL,token,type:'email'});
   setBusy(false);
   if(error){say(error.message);return}
+  if(!data.user){say('No user session was returned. Please request another code.');return}
   await enter(data.user);
  }
  async function enter(authUser){
@@ -1223,9 +1224,10 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(data.data&&Array.isArray(data.data.items))load(data.data);
   reloadBtn.hidden=true;status('Connected · latest loaded');
  });
- document.querySelector('#og-login').addEventListener('click',signIn);
- document.querySelector('#og-signup').addEventListener('click',signUp);
- password.addEventListener('keydown',e=>{if(e.key==='Enter')signIn()});
+ sendBtn.addEventListener('click',sendCode);
+ resendBtn.addEventListener('click',sendCode);
+ verifyBtn.addEventListener('click',verifyCode);
+ code.addEventListener('keydown',e=>{if(e.key==='Enter')verifyCode()});
  document.querySelector('#omni-signout').addEventListener('click',async()=>{remoteReady=false;clearTimeout(remoteTimer);if(channel)await client.removeChannel(channel);await client.auth.signOut();user=null;workspaceId=null;remoteDirty=false;syncBox.hidden=true;gate.hidden=false;say('Signed out. Your browser backup remains on this device.')});
  client.auth.getSession().then(({data,error})=>{if(error){say(error.message);return}if(data.session)enter(data.session.user)});
  client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'&&!gate.hidden){remoteReady=false;syncBox.hidden=true;gate.hidden=false}});
