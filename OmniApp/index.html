@@ -1276,8 +1276,8 @@ function mb3RefreshHighlight(){const h=(mb3Mode==='place'&&(mb3Pending==='bucket
 function mb3RefreshPreview(){
  if(mb3Mode!=='place'||!mb3Pending||['bucket','wallpaper'].includes(mb3Pending)){if(mb3Preview){grp.remove(mb3Preview);mb3Preview=null}return}
  const wallMode=mb3Pending==='door'||mb3Pending==='window',hit=wallMode?mb3WallHit():mb3FloorHit(),inside=hit&&!wallMode?mb3BuildingAt(hit):null;
- if(!hit||(!wallMode&&!inside)){if(mb3Preview)mb3Preview.visible=false;return}
- if(!mb3Preview){mb3Preview=new THREE.Group();mb3Preview.userData.mb3Ignore=true;const mat=new THREE.MeshBasicMaterial({color:0x45e2b0,transparent:true,opacity:.4,depthWrite:false});const d=mb3Pending==='furniture'?(mb3FurnitureKind==='couch'?[1.9,.9,.85]:mb3FurnitureKind==='chair'?[.65,.75,.65]:mb3FurnitureKind==='tv'?[1.45,1.35,.2]:[1.5,.9,.8]):mb3Pending==='door'?[1.58,2.4,.12]:mb3Pending==='window'?[1.4,1,.12]:[1.2,.8,.8];const mesh=new THREE.Mesh(new THREE.BoxGeometry(d[0],d[1],d[2]),mat);mesh.position.y=d[1]/2;mb3Preview.add(mesh);grp.add(mb3Preview)}
+ if(!hit||(!wallMode&&!inside&&mb3Pending!=='sticky')){if(mb3Preview)mb3Preview.visible=false;return}
+ if(!mb3Preview){mb3Preview=new THREE.Group();mb3Preview.userData.mb3Ignore=true;const mat=new THREE.MeshBasicMaterial({color:0x45e2b0,transparent:true,opacity:.4,depthWrite:false});const d=mb3Pending==='furniture'?(mb3FurnitureKind==='couch'?[1.9,.9,.85]:mb3FurnitureKind==='chair'?[.65,.75,.65]:mb3FurnitureKind==='tv'?[1.45,1.35,.2]:[1.5,.9,.8]):mb3Pending==='door'?[1.58,2.4,.12]:mb3Pending==='window'?[1.4,1,.12]:mb3Pending==='sticky'?[4.5,.8,4.5]:[1.2,.8,.8];const mesh=new THREE.Mesh(new THREE.BoxGeometry(d[0],d[1],d[2]),mat);mesh.position.y=d[1]/2;mb3Preview.add(mesh);grp.add(mb3Preview)}
  mb3Preview.visible=true;
  if(wallMode){const p=mb3WallPosition(hit),w=hit.object.userData.mb3Wall;mb3Preview.position.set(p.x,0,p.z);mb3Preview.rotation.y=-Math.atan2(w.b.z-w.a.z,w.b.x-w.a.x);if(mb3Pending==='window')mb3Preview.position.y=1.6}
  else{mb3Preview.position.set(hit.x,0,hit.z);mb3Preview.rotation.y=P.yaw}
