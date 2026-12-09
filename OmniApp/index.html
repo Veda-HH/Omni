@@ -266,6 +266,7 @@ td.fx{color:var(--ac);font-weight:700}
 .lhe{filter:drop-shadow(0 2px 4px rgba(20,30,80,.4))}
 /* ==== /omni design v2 ==== */
 
+.online-dot{width:8px;height:8px;border-radius:50%;background:#20b77a;box-shadow:0 0 0 3px color-mix(in srgb,#20b77a 18%,transparent)}#omni-online{position:relative;margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;cursor:default}#omni-online-list{display:flex;align-items:center;gap:5px;margin-left:4px}#omni-online-list .online-avatar{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800;border:2px solid var(--ui);background:var(--avatar-color);position:relative}#omni-online-list .online-avatar[title]{cursor:default}@media(max-width:700px){#omni-online{padding:5px 7px;gap:5px}#omni-online-list .online-avatar{width:20px;height:20px}#bt{display:none}}
 /* Omni account gate and sync status */
 .omni-live-cursor{position:absolute;z-index:100000;pointer-events:none;transform:translate(-2px,-2px);font:700 12px Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}.omni-live-cursor .arrow{display:block;font-size:22px;line-height:18px;color:var(--cursor-color,#ff6a3d);filter:drop-shadow(0 1px 2px #0008)}.omni-live-cursor .name{display:inline-block;margin:2px 0 0 13px;padding:3px 7px;border-radius:7px;background:var(--cursor-color,#ff6a3d);color:#fff;box-shadow:0 2px 8px #0003}
 #omni-gate{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(8,13,15,.88);backdrop-filter:blur(10px);color:#eef5f1}
@@ -285,7 +286,7 @@ td.fx{color:var(--ac);font-weight:700}
  <div class="pill logo">omni<i>.</i></div>
  <div class="pill" id="bt">Product roadmap</div>
  <div class="pill" id="sws"></div>
- <button class="pill" id="bset">⚙ Board</button><button id="go3">Enter 3D</button>
+ <button class="pill" id="bset">⚙ Board</button><button id="go3">Enter 3D</button><div class="pill" id="omni-online" aria-live="polite"><span class="online-dot"></span><span id="omni-online-label">1 online</span><div id="omni-online-list"></div></div>
 </div>
 <div id="tools" class="pill"></div>
 <div id="zoom" class="pill"><button id="zo">−</button><span id="zl">100%</span><button id="zi">+</button></div>
@@ -1203,13 +1204,14 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   remoteDirty=false;remoteReady=true;
   gate.hidden=true;syncBox.hidden=false;status('Connected · synced');
   if(channel)await client.removeChannel(channel);
-  channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'leave'},({key})=>removeRemoteCursor(key)).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
+  channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
    const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
    if(remoteDirty){status('Update conflict · your edits are not saved');reloadBtn.hidden=false;return}
    if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);status('Connected · latest received')}
-  }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()})}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
+  }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()});renderOnlineUsers()}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
  }
 
+ function renderOnlineUsers(){if(!channel)return;const state=channel.presenceState();const people=[];for(const [key,metas] of Object.entries(state)){const meta=metas?.[metas.length-1]||{};people.push({id:key,email:meta.email||'',name:(meta.email||'').toLowerCase()==='setless04@gmail.com'?'Veda':(meta.email||'').toLowerCase()==='bakunasjay@gmail.com'?'Psych':(meta.email||'').split('@')[0]||'User'})}const label=$('#omni-online-label'),list=$('#omni-online-list');if(!label||!list)return;label.textContent=people.length+' online';list.replaceChildren();people.forEach(person=>{const avatar=document.createElement('span');avatar.className='online-avatar';avatar.textContent=(person.name||'U').slice(0,1).toUpperCase();avatar.title=person.name+(person.email?' · '+person.email:'');avatar.style.setProperty('--avatar-color',person.id===user?.id?'#0e9f83':'#ff6a3d');list.appendChild(avatar)})}
  function removeRemoteCursor(id){const node=remoteCursors.get(id);if(node)node.remove();remoteCursors.delete(id)}
  function drawRemoteCursor(p){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;let node=remoteCursors.get(p.userId);if(!node){node=document.createElement('div');node.className='omni-live-cursor';node.innerHTML='<span class="arrow">➤</span><span class="name"></span>';world.appendChild(node);remoteCursors.set(p.userId,node)}node.style.left=p.x+'px';node.style.top=p.y+'px';node.style.setProperty('--cursor-color',p.color||'#ff6a3d');node.querySelector('.name').textContent=p.name||'Teammate';node.dataset.seen=Date.now()}
  view.addEventListener('pointermove',e=>{if(!remoteReady||!channel||!mode2)return;const now=Date.now();if(now-lastCursorSent<45)return;lastCursorSent=now;const p=W(e);channel.send({type:'broadcast',event:'cursor',payload:{userId:user.id,name:user.email?.toLowerCase()==='setless04@gmail.com'?'Veda':'Psych',x:p[0],y:p[1],color:user.email?.toLowerCase()==='setless04@gmail.com'?'#0e9f83':'#ff6a3d'}})});
