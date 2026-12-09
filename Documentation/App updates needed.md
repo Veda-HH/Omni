@@ -182,3 +182,22 @@ When working on this app:
 - [x] Add touch actions for jump, sprint, crouch, edit, sticky-note placement, flight toggle, and first-/third-person view.
 - [ ] Test on real iPhone Safari and Android Chrome devices, including simultaneous movement/look gestures and switching between 2D and 3D.
 - [ ] Verify the Cloudflare production deployment.
+
+
+## Magic Building — initial foundation (2026-12-09)
+
+- [x] Add a **Magic Building** tool to the Omni toolbar.
+- [x] Add a square footprint editor with 40 draggable perimeter points (10 points per side).
+- [x] Save the footprint as a native board item so it follows the existing shared-board persistence and history flow.
+- [x] Render the footprint as a hollow 3D shell with a floor and perimeter walls in 3D mode.
+- [x] Allow an existing Magic Building to be reopened and reshaped by double-clicking its 2D board item.
+- [ ] Add a dedicated Magic Building Editor group for doors, windows, wall segments, wallpapers/materials, and furniture.
+- [ ] Add doors with opening/closing animation and walk-through openings; collision must leave the doorway passable when appropriate.
+- [ ] Add windows with actual wall openings and transparent panes.
+- [ ] Add interior wall placement and configurable wall height/thickness.
+- [ ] Add floor/wall finishes and wallpaper/material selection.
+- [ ] Add placeable furniture (chairs, desks, etc.) with selection, rotation, movement, and collision.
+- [ ] Make zoom/scale behavior in 3D communicate building size and player scale clearly; validate camera movement and player scale together.
+- [ ] Test footprint editing, shared persistence between both accounts, and 3D collision on desktop and mobile.
+
+**Current limitation:** this is the first foundation, not the finished feature. The current generated building is a hollow perimeter shell with a floor. Door/window cut-outs, animated doors, interior partitions, finishes, and furniture are still pending; perimeter walls currently behave as solid collision barriers.
