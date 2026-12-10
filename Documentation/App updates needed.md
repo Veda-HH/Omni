@@ -392,3 +392,32 @@ When working on this app:
 - [x] Track the applied revocation as `supabase/migrations/20261209220608_revoke_unused_bootstrap_rpc.sql`.
 - [x] Verify the history trigger function cannot be executed directly by anon/authenticated clients.
 - [ ] Review the remaining Supabase security-advisor warning for `join_omni_workspace()`; it is intentionally callable by authenticated users because it enforces the exact two-email allowlist and creates their membership. Keep it tightly restricted and do not expose any broader signup path.
+
+## Magic Building Engine v2 — full rebuild of the 3D building layer (2026-12-09)
+
+All building code now lives in one clearly marked block in `OmniApp/index.html` (`MAGIC BUILDING ENGINE v2`, the `MBX` object). Saved buildings stay compatible: existing `points`, `parts`, `wallColors`, `wallpapers`, `floorColor`, `ceilingColor`, `ceiling`, `wallHeight` still load. New optional fields: `floorMat`, `ceilingMat`, `roofColor`, `trimColor`, `wallThickness`; parts may carry `id`, `style`, `rot`, `y`, `side`, `host`, `tint`.
+
+**Root causes fixed**
+- [x] **Doorway problem:** each building side was ~10 separate 1.5-unit wall boxes, and a door only cut the one box it was attached to, so neighbouring boxes poked into the opening. Walls are now continuous *wall runs* (collinear segments merged) built as one extruded slab with real door/window cut-outs, so openings can no longer be blocked by neighbouring segments.
+- [x] **Floor/ceiling highlight:** the old highlight used a bounding box, which has no thickness on a flat floor/ceiling. Surfaces now get a pulsing tinted overlay of the exact surface geometry plus an outline, and the whole wall run is highlighted for walls.
+- [x] Wall collision is segment-based (angled walls work); wall ends are trimmed to the door jambs so doorways are passable. Closed doors block, open doors pass; sliding/glass/garage doors open automatically when you approach.
+
+**New / improved**
+- [x] 8 door styles (single, double, glass, French, archway, sliding glass, barn, garage) and 8 window styles (standard, wide, tall, picture, round, arched, slit, double), with smooth open/close animation and swing direction away from the player.
+- [x] Doors and windows can be placed on interior walls as well as the outer walls.
+- [x] Interior walls are drawn with two clicks (chainable): full, half, and glass walls.
+- [x] 49 furniture items in 10 categories (seating, tables, storage, bedroom, kitchen, bath, tech, decor, lighting, wall decor), rotation (R / wheel), wall-snapping, table-top placement for small items, overlap/doorway/wall validation, live green/red ghost preview, pick-up-and-move, copy, delete, Ctrl+Z / Ctrl+Y undo-redo.
+- [x] Sit on any seat (E); desk PCs still launch Omni OS (every desk now works, plus a laptop item).
+- [x] Paint: bucket, eyedropper, 20 swatches + custom colour; 11 wall finishes, 9 floor finishes, 4 ceiling finishes; paint walls (whole run), floor, ceiling, roof, furniture, doors/windows.
+- [x] Graphics: PBR materials, soft shadows, procedural textures, trim/baseboards/crown, roof slab, light sources (lamps, chandelier, fireplace) driven by a pool of 4 point lights, time-of-day presets (auto/day/sunset/night, stored per browser in `omni_tod`).
+- [x] Sims-style build dock (bottom on desktop, top on mobile) with number-key quick pick; `B` hides it.
+- [x] Geometry/materials from the previous build are now disposed on rebuild (previously leaked).
+
+**Verification performed (headless Chromium + WebGL in a sandbox, auth stubbed):** doorway renders cleanly; collision numbers for closed/open door and jambs; floor/wall/ceiling highlight and bucket painting; undo/redo; place/rotate/select/delete; interior-wall drawing and doors on interior walls; sitting; wall decor; all 49 furniture models and all door/window styles build without console errors; serialization round-trips through `dump()`; leaving and re-entering 3D.
+
+**NOT yet verified (please test)**
+- [ ] Real pointer-lock mouse play on desktop, and touch play on iPhone Safari / Android Chrome (the dock and Place / rotate buttons are laid out for mobile but untested on devices).
+- [ ] Two-account sync of building edits, and the Cloudflare production build.
+- [ ] Overlay/monitor alignment for Omni OS on rotated desks and the new laptop item.
+- [ ] Sculpted (non-square) footprints with many short wall sections: a door/window needs a straight wall run at least its own width + 0.24 long.
+- [ ] Not implemented: moving interior walls (delete and redraw instead), curtains/window opening animation, multi-storey buildings, room-level auto-detection.
