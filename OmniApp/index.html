@@ -1773,7 +1773,9 @@ function snapState(it){const o={};for(const k of STATE_KEYS)if(it[k]!==undefined
 function pushUndo(it){ST.undo.push({id:it.id,state:snapState(it)});if(ST.undo.length>60)ST.undo.shift();ST.redo=[]}
 function applyState(it,state){for(const k of STATE_KEYS)delete it[k];Object.assign(it,JSON.parse(JSON.stringify(state)))}
 function undo(redo){const from=redo?ST.redo:ST.undo,to=redo?ST.undo:ST.redo,e=from.pop();if(!e){toast(redo?'Nothing to redo':'Nothing to undo');return}
- const it=items.find(i=>i.id===e.id);if(!it)return;to.push({id:it.id,state:snapState(it)});applyState(it,e.state);ST.sel=null;rebuild();toast(redo?'Redone':'Undone')}
+ if(e.kind==='board-item'){const item=e.item;if(e.action==='delete'){const current=items.indexOf(item);if(current<0){items.splice(Math.max(0,Math.min(e.index,items.length)),0,item);if(!item.el)mk(item)}else if(item.el)item.el.remove();to.push({...e,action:'restore'});if(e.action==='delete'&&current>=0){items.splice(current,1);if(item.el)item.el.remove()}}else{const current=items.indexOf(item);if(current<0){items.splice(Math.max(0,Math.min(e.index,items.length)),0,item);mk(item)}to.push({...e,action:'delete'})}select(null);rebuild();toast(redo?'Redone':'Undone');return}
+ const it=items.find(i=>i.id===e.id);if(!it){from.push(e);toast('The building is no longer on the board; undo was kept');return}
+ to.push({id:it.id,state:snapState(it)});applyState(it,e.state);ST.sel=null;rebuild();toast(redo?'Redone':'Undone')}
 function rebuild(){build();if(typeof links3==='function')links3();save();renderDock()}
 function edit(it,fn){pushUndo(it);fn();rebuild()}
 const snapV=v=>ST.snap?Math.round(v/.25)*.25:v;
@@ -1950,7 +1952,7 @@ function paintAct(info){const tg=targetOf(info);if(!tg){toast('Aim at a wall, fl
 function deleteParts(it,part){it.parts=(it.parts||[]).filter(p=>p!==part&&!(part.type==='wall'&&p.host===part.id))}
 function deleteAct(info){if(!info){toast('Nothing under the crosshair');return}
  if(info.k==='part'){edit(info.it,()=>deleteParts(info.it,info.part));if(ST.sel&&ST.sel.part===info.part)ST.sel=null;toast('Deleted');return}
- if(info.k==='item'&&info.it.type!=='magicBuilding'){items=items.filter(x=>x!==info.it);if(info.it.el)info.it.el.remove();rebuild();toast('Deleted');return}
+ if(info.k==='item'&&info.it.type!=='magicBuilding'){const index=items.indexOf(info.it),item=JSON.parse(JSON.stringify(info.it,(k,v)=>k==='el'?undefined:v));ST.undo.push({kind:'board-item',action:'delete',item,index});if(ST.undo.length>60)ST.undo.shift();ST.redo=[];items=items.filter(x=>x!==info.it);if(info.it.el)info.it.el.remove();rebuild();toast('Deleted · undo available');return}
  toast('Delete the whole building from the 2D board; here you can delete parts')}
 function pendOf(part){if(part.type==='door'||part.type==='window')return {type:part.type,style:part.style||(part.type==='door'?'single':'standard')};
  if(part.type==='furniture')return {type:'furniture',kind:part.kind||'desk',color:part.color};return null}
