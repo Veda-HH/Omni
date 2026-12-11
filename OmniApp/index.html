@@ -2374,11 +2374,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   win=root.querySelector('#os-window'),title=root.querySelector('#os-window-title'),
   content=root.querySelector('#os-window-content'),startMenu=root.querySelector('#os-startmenu'),
   taskLabel=root.querySelector('#os-task-label'),clock=root.querySelector('#os-clock');
- let activeUser='',notes='',mines=null;
+ let activeUser='',notes='',mines=null;const noteKey=name=>'omni-os-notes:'+String(name||'').toLowerCase();function loadNotes(name){try{return localStorage.getItem(noteKey(name))||''}catch(e){return ''}}function saveNotes(){if(!activeUser)return;try{localStorage.setItem(noteKey(activeUser),notes)}catch(e){console.warn('Omni OS note backup failed',e)}}
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function open(){stopTetris();root.classList.add('open');welcome.style.display='grid';desktop.style.display='none';win.style.display='none';startMenu.style.display='none';activeUser='';if(cam){cam.fov=64;cam.updateProjectionMatrix()}}
- function close(){stopTetris();root.classList.remove('open');startMenu.style.display='none';if(cam){cam.fov=70;cam.updateProjectionMatrix()}}
- function login(name){activeUser=name;welcome.style.display='none';desktop.style.display='block';taskLabel.textContent=name+' — Omni OS';}
+ function open(){stopTetris();if(content.querySelector('#os-notes')){notes=content.querySelector('#os-notes').value;saveNotes()}root.classList.add('open');welcome.style.display='grid';desktop.style.display='none';win.style.display='none';startMenu.style.display='none';activeUser='';if(cam){cam.fov=64;cam.updateProjectionMatrix()}}
+ function close(){stopTetris();if(content.querySelector('#os-notes')){notes=content.querySelector('#os-notes').value;saveNotes()}root.classList.remove('open');startMenu.style.display='none';if(cam){cam.fov=70;cam.updateProjectionMatrix()}}
+ function login(name){activeUser=name;notes=loadNotes(name);welcome.style.display='none';desktop.style.display='block';taskLabel.textContent=name+' — Omni OS';}
  function showWindow(name,html){title.textContent=name;content.innerHTML=html;win.style.display='flex';startMenu.style.display='none';}
  function app(name){
   if(name!=='tetris')stopTetris();
@@ -2442,12 +2442,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const user=e.target.closest('[data-os-user]');if(user){login(user.dataset.osUser);return}
   const launch=e.target.closest('[data-os-app]');if(launch){app(launch.dataset.osApp);return}
   if(e.target.closest('#os-start')){startMenu.style.display=startMenu.style.display==='block'?'none':'block';return}
-  if(e.target.closest('#os-window-close')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none';return}
-  if(e.target.closest('#os-logoff')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
+  if(e.target.closest('#os-window-close')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;saveNotes();win.style.display='none';return}
+  if(e.target.closest('#os-logoff')){stopTetris();if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;saveNotes();activeUser='';desktop.style.display='none';welcome.style.display='grid';win.style.display='none';startMenu.style.display='none';taskLabel.textContent='Welcome to Omni OS';return}
   if(e.target.closest('#os-shutdown')){close();return}
   const calc=e.target.closest('[data-calc]');if(calc){const input=content.querySelector('#os-calc'),k=calc.dataset.calc;try{if(k==='C')input.value='0';else if(k==='=')input.value=String(Function('return ('+input.value.replace(/[÷×−]/g,c=>({'÷':'/','×':'*','−':'-'}[c]))+')')());else input.value=input.value==='0'?k:input.value+k}catch{input.value='Error'}}
  });
- root.addEventListener('keydown',e=>{if(e.target.id==='os-notes')notes=e.target.value});
+ root.addEventListener('input',e=>{if(e.target.id==='os-notes'){notes=e.target.value;saveNotes()}});
  root.querySelector('#os-window-close').addEventListener('click',()=>{if(content.querySelector('#os-notes'))notes=content.querySelector('#os-notes').value;win.style.display='none'});
  const tick=()=>{clock.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,15000);
  window.omniOS={open,close};
