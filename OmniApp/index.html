@@ -549,7 +549,7 @@ bp.innerHTML='<label>Background <input type="color" id="bbg" value="#f4f5f2"></l
 $('#bset').onclick=()=>bp.hidden=!bp.hidden;
 function sync(){$('#bgr').value=B.grid;$('#bsz').value=B.size;$('#bsn').checked=B.snap}
 bp.oninput=e=>{const t=e.target.id,v=e.target.value;if(t=='bbg')B.bg=v;if(t=='bgr')B.grid=v;if(t=='bsz')B.size=+v;if(t=='bsn')B.snap=e.target.checked;if(t=='bth'){B.theme=v;document.documentElement.dataset.theme=v=='auto'?'':v}apply();save()};
-bp.onclick=e=>{const t=e.target.id;if(e.target.dataset.t){tpl(e.target.dataset.t);bp.hidden=true}if(t=='bbr'){B.bg='';apply();save()}if(t=='bex'){const j=JSON.stringify(dump());$('#bjs').value=j;$('#bjs').select();try{navigator.clipboard.writeText(j)}catch(x){}}if(t=='bim'){try{load(JSON.parse($('#bjs').value))}catch(x){alert('That JSON could not be read.')}}if(t=='bcl'){items.forEach(i=>i.el.remove());items=[];LK=[];select(null);save()}};
+bp.onclick=e=>{const t=e.target.id;if(e.target.dataset.t){tpl(e.target.dataset.t);bp.hidden=true}if(t=='bbr'){B.bg='';apply();save()}if(t=='bex'){const j=JSON.stringify(dump());$('#bjs').value=j;$('#bjs').select();try{navigator.clipboard.writeText(j)}catch(x){}}if(t=='bim'){try{const before=snapS(),data=JSON.parse($('#bjs').value);load(data);H=[before,snapS()];HI=1;save(true);toast('Board JSON loaded and saved')}catch(x){alert('That JSON could not be read.')}}if(t=='bcl'){items.forEach(i=>i.el.remove());items=[];LK=[];select(null);save()}};
 const dump=()=>JSON.parse(JSON.stringify({items,LK,B,uid},(k,v)=>['el','pgc','hid'].includes(k)?undefined:v));
 let omniRemoteSave=()=>{};
 function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}omniRemoteSave()}
