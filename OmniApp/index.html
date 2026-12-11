@@ -2270,8 +2270,8 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(channel)await client.removeChannel(channel);
   channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-style'},({payload})=>{if(!payload||payload.userId===user.id)return;const node=remoteCursors.get(payload.userId);if(node)drawRemoteCursor({userId:payload.userId,x:parseFloat(node.style.left),y:parseFloat(node.style.top),name:node.querySelector('.name').textContent,color:getComputedStyle(node).getPropertyValue('--cursor-color'),skin:payload.skin})}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'board_history',filter:'workspace_id=eq.'+workspaceId},()=>refreshHistory()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
    const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
-   if(remoteDirty){const merged=mergeSnapshots(remoteBase,dump(),next.data);if(merged.conflicts.length){status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;return}load(merged.data);remoteVersion=Number(next.version);remoteBase=next.data;status('Merging simultaneous edits…');omniRemoteSave();return}
-   if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);remoteBase=next.data;status('Connected · latest received')}
+   if(remoteDirty){const merged=mergeSnapshots(remoteBase,dump(),next.data);if(merged.conflicts.length){status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;return}load(merged.data);remoteVersion=Number(next.version);remoteBase=next.data;omniBackupMarkPending();status('Merging simultaneous edits…');omniRemoteSave();return}
+   if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);remoteBase=next.data;if(remoteDirty)omniBackupMarkPending();else localStorage.removeItem('omni1_pending');status('Connected · latest received')}
   }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()});renderOnlineUsers()}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
  }
 
@@ -2282,7 +2282,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  view.addEventListener('pointerleave',()=>{if(remoteReady&&channel)channel.send({type:'broadcast',event:'cursor-leave',payload:{userId:user.id}})});
  setInterval(()=>{for(const [id,node] of remoteCursors){if(Date.now()-Number(node.dataset.seen||0)>7000)removeRemoteCursor(id)}},2500);
 
- omniRemoteSave=()=>{if(!remoteReady||!workspaceId||!user)return;remoteDirty=true;editSeq++;status('Saving…');clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,700)};
+ omniRemoteSave=()=>{if(!remoteReady||!workspaceId||!user)return;remoteDirty=true;editSeq++;omniBackupMarkPending();status('Saving…');clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,700)};
  async function runRemoteSave(){
   if(!remoteReady||!remoteDirty)return;
   if(remoteSaving)return;
@@ -2313,7 +2313,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(error){status('Could not load latest board');return}
   clearTimeout(remoteTimer);remoteVersion=Number(data.version);remoteBase=data.data;remoteDirty=false;
   if(data.data&&Array.isArray(data.data.items))load(data.data);
-  reloadBtn.hidden=true;status('Connected · latest loaded');
+  if(remoteDirty)omniBackupMarkPending();else localStorage.removeItem('omni1_pending');reloadBtn.hidden=true;status(remoteDirty?'Saving recovered board…':'Connected · latest loaded');
  });
  sendBtn.addEventListener('click',sendCode);
  resendBtn.addEventListener('click',sendCode);
