@@ -2251,7 +2251,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    if(pending&&pending.workspaceId===workspaceId&&localBackup&&Array.isArray(localBackup.items)){
     const normalize=o=>JSON.stringify(o,(k,v)=>['el','pgc','hid'].includes(k)?undefined:v);
     const same=normalize(localBackup)===normalize(board.data);
-    if(!same)recoveredPending=Number(pending.baseVersion)===remoteVersion||confirm('Omni found local edits that were not confirmed as saved. The shared board has changed since that copy was made. Recovering the local copy may overwrite recent changes from the other user. Recover the local copy?');
+    if(!same){if(Number(pending.baseVersion)===remoteVersion)recoveredPending=true;else{const baseRow=await client.from('board_history').select('data').eq('workspace_id',workspaceId).eq('version',Number(pending.baseVersion)).maybeSingle();if(!baseRow.error&&baseRow.data?.data){const merged=mergeSnapshots(baseRow.data.data,localBackup,board.data);if(!merged.conflicts.length){localBackup=merged.data;recoveredPending=true}else if(confirm('Your local edits and the shared board changed the same items. Recover your local versions of those conflicting items? Other non-conflicting shared changes will be kept.')){localBackup=merged.data;recoveredPending=true}}else recoveredPending=confirm('Omni found local edits that were not confirmed as saved, but their original shared version is no longer available. Recovering the local copy may overwrite recent changes from the other user. Recover the local copy?')}}
    }
    if(recoveredPending)load(localBackup);
    else{load(board.data);localStorage.removeItem('omni1_pending')}
