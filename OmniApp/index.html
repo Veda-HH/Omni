@@ -2205,8 +2205,8 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
  <div id="og-code-wrap" hidden><label for="og-code">One-time code</label><input id="og-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{8}" placeholder="Enter the 8-digit code">
  <div class="og-actions"><button id="og-verify">Verify code</button><button id="og-resend" class="secondary">Send another code</button></div></div>
  <div id="og-msg" role="status">A one-time sign-in code will be sent to the authorized email address.</div></div></div>
- <div id="omni-sync" hidden><span id="omni-sync-label">Connecting…</span><button id="omni-history-toggle">History <b id="omni-history-count">0</b></button><button id="omni-reload" hidden>Load latest</button><button id="omni-signout">Sign out</button></div><aside id="omni-history" hidden><header><b>Shared history</b><button id="omni-history-close">×</button></header><div id="omni-history-list">Loading updates…</div></aside>`);
- const gate=document.querySelector('#omni-gate'),msg=document.querySelector('#og-msg'),email=document.querySelector('#og-email'),code=document.querySelector('#og-code'),codeWrap=document.querySelector('#og-code-wrap'),sendBtn=document.querySelector('#og-send'),verifyBtn=document.querySelector('#og-verify'),resendBtn=document.querySelector('#og-resend'),syncBox=document.querySelector('#omni-sync'),syncLabel=document.querySelector('#omni-sync-label'),reloadBtn=document.querySelector('#omni-reload'),historyPanel=document.querySelector('#omni-history'),historyList=document.querySelector('#omni-history-list'),historyCount=document.querySelector('#omni-history-count');
+ <div id="omni-sync" hidden><span id="omni-sync-label">Connecting…</span><button id="omni-history-toggle">History <b id="omni-history-count">0</b></button><button id="omni-reload" hidden>Load latest</button><button id="omni-keep-local" hidden>Keep my edits</button><button id="omni-signout">Sign out</button></div><aside id="omni-history" hidden><header><b>Shared history</b><button id="omni-history-close">×</button></header><div id="omni-history-list">Loading updates…</div></aside>`);
+ const gate=document.querySelector('#omni-gate'),msg=document.querySelector('#og-msg'),email=document.querySelector('#og-email'),code=document.querySelector('#og-code'),codeWrap=document.querySelector('#og-code-wrap'),sendBtn=document.querySelector('#og-send'),verifyBtn=document.querySelector('#og-verify'),resendBtn=document.querySelector('#og-resend'),syncBox=document.querySelector('#omni-sync'),syncLabel=document.querySelector('#omni-sync-label'),reloadBtn=document.querySelector('#omni-reload'),keepLocalBtn=document.querySelector('#omni-keep-local'),historyPanel=document.querySelector('#omni-history'),historyList=document.querySelector('#omni-history-list'),historyCount=document.querySelector('#omni-history-count');
  const status=s=>{syncLabel.textContent=s;};
  const say=s=>{msg.textContent=s;};
  const setBusy=b=>{sendBtn.disabled=b;verifyBtn.disabled=b;resendBtn.disabled=b;};
@@ -2271,7 +2271,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(channel)await client.removeChannel(channel);
   channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-style'},({payload})=>{if(!payload||payload.userId===user.id)return;const node=remoteCursors.get(payload.userId);if(node)drawRemoteCursor({userId:payload.userId,x:parseFloat(node.style.left),y:parseFloat(node.style.top),name:node.querySelector('.name').textContent,color:getComputedStyle(node).getPropertyValue('--cursor-color'),skin:payload.skin})}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'board_history',filter:'workspace_id=eq.'+workspaceId},()=>refreshHistory()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
    const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
-   if(remoteDirty){const merged=mergeSnapshots(remoteBase,dump(),next.data);if(merged.conflicts.length){status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;return}load(merged.data);remoteVersion=Number(next.version);remoteBase=next.data;omniBackupMarkPending();status('Merging simultaneous edits…');omniRemoteSave();return}
+   if(remoteDirty){const merged=mergeSnapshots(remoteBase,dump(),next.data);if(merged.conflicts.length){status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;keepLocalBtn.hidden=false;return}load(merged.data);remoteVersion=Number(next.version);remoteBase=next.data;omniBackupMarkPending();status('Merging simultaneous edits…');omniRemoteSave();return}
    if(next.data&&Array.isArray(next.data.items)){load(next.data);remoteVersion=Number(next.version);remoteBase=next.data;if(remoteDirty)omniBackupMarkPending();else localStorage.removeItem('omni1_pending');status('Connected · latest received')}
   }).subscribe(async state=>{if(state==='SUBSCRIBED'){status('Connected · synced');await channel.track({userId:user.id,email:user.email,onlineAt:new Date().toISOString()});renderOnlineUsers()}else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')status('Realtime reconnecting…')});
  }
@@ -2305,16 +2305,22 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    load(merged.data);remoteVersion=Number(latest.data.version);remoteBase=latest.data.data;remoteDirty=true;editSeq++;remoteSaving=false;omniBackupMarkPending();clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,180);return;
   }
   remoteSaving=false;remoteVersion=Number(data.version);remoteBase=snapshot;remoteRetry=0;
-  if(editSeq===seq){remoteDirty=false;localStorage.removeItem('omni1_pending');status('Connected · saved');reloadBtn.hidden=true}
+  if(editSeq===seq){remoteDirty=false;localStorage.removeItem('omni1_pending');status('Connected · saved');reloadBtn.hidden=true;keepLocalBtn.hidden=true}
   else{remoteDirty=true;omniBackupMarkPending();clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,180)}
  }
  addEventListener('online',()=>{if(remoteReady&&remoteDirty&&!remoteSaving){clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,250)}});
+ keepLocalBtn.addEventListener('click',async()=>{
+  const {data,error}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
+  if(error){status('Could not load the latest shared board');return}
+  const merged=mergeSnapshots(remoteBase,dump(),data.data);
+  load(merged.data);remoteVersion=Number(data.version);remoteBase=data.data;remoteDirty=true;editSeq++;omniBackupMarkPending();clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,180);reloadBtn.hidden=true;keepLocalBtn.hidden=true;status('Keeping your edits and merging shared changes…');
+ });
  reloadBtn.addEventListener('click',async()=>{
   const {data,error}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
   if(error){status('Could not load latest board');return}
   clearTimeout(remoteTimer);remoteVersion=Number(data.version);remoteBase=data.data;remoteDirty=false;
   if(data.data&&Array.isArray(data.data.items))load(data.data);
-  if(remoteDirty)omniBackupMarkPending();else localStorage.removeItem('omni1_pending');reloadBtn.hidden=true;status(remoteDirty?'Saving recovered board…':'Connected · latest loaded');
+  if(remoteDirty)omniBackupMarkPending();else localStorage.removeItem('omni1_pending');reloadBtn.hidden=true;keepLocalBtn.hidden=true;status(remoteDirty?'Saving recovered board…':'Connected · latest loaded');
  });
  sendBtn.addEventListener('click',sendCode);
  resendBtn.addEventListener('click',sendCode);
