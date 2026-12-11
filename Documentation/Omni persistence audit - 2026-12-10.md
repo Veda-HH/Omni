@@ -14,6 +14,8 @@ Reviewed the current Omni app snapshot model, local recovery, shared Supabase sy
 - Replaced stale board settings during snapshot/history restoration and recomputed z-order counters from restored items.
 - Persisted legacy Magic Building migrations: generated interior-wall IDs and migrated legacy door/window wall positions are now saved.
 - Changed board versioning so the version increments only when the board JSON data changes. Metadata-only updates no longer create gaps between versions and history.
+- Added working restore controls to Shared History: each saved version can be fetched and restored to the live shared board, with a confirmation showing its date, editor, object count, and Magic Building count. The current board must finish saving before a restore can proceed.
+- Preserved local Undo history across realtime shared-board updates, and made whole-board object deletion record before/after snapshots immediately so deleting a Magic Building can be undone.
 - Kept the pending-sync marker attempt separate from the local snapshot write, so a local-storage quota error does not prevent the app from attempting to mark unsynced work.
 - Added per-user local browser persistence for Omni OS Notepad notes.
 - Aligned repository migration filenames with the versions already applied to Supabase.
@@ -25,9 +27,9 @@ Reviewed the current Omni app snapshot model, local recovery, shared Supabase sy
 - RLS policies restrict workspace, board, and history reads to workspace members; board writes are also member-scoped.
 - The bootstrap RPC is not executable by ordinary authenticated users. The join RPC is intentionally executable by authenticated users, but checks the allowlisted email and owner workspace server-side.
 - The current board snapshot has seven objects: one document, one drawing, one text object, one shape, one sheet, and two sticky notes. Item IDs are unique and there are no broken attached-link endpoints in the current snapshot.
-- Supabase has 171 saved history snapshots. All have an items array; no duplicate item IDs or broken attached-link endpoints were found in the history snapshots.
+- Supabase has 173 saved history snapshots, spanning versions 299–504. All have an items array; no duplicate item IDs or broken attached-link endpoints were found in the history snapshots.
 - Historical snapshots include Magic Building and clock objects. Older Magic Building records include legacy layouts without a parts array and some parts without IDs; the app handles empty legacy parts and now persists required interior-wall/opening migrations when the building is built.
-- The current board JSON matches the latest saved history snapshot. Its version is 502 while the latest history entry is version 500 because the old trigger advanced versions on metadata-only updates. The new trigger prevents that mismatch from growing; the existing version gap was not rewritten because the current data is already intact.
+- The current board is version 504 and matches the latest saved history snapshot, version 504. Two earlier snapshots, versions 498 and 499, each contain both Magic Buildings (nine objects total); the current version contains seven objects and no Magic Buildings. Those older snapshots were intact but previously could not be restored from the History UI.
 - No log messages containing the words error or fail were found across the Supabase log sources in the last 24 hours.
 
 ## Validation
