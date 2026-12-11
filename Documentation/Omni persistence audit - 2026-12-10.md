@@ -8,6 +8,7 @@ Reviewed the current Omni app snapshot model, local recovery, shared Supabase sy
 
 - Canonicalized snapshot comparisons so PostgreSQL JSONB key ordering cannot create false item conflicts or trigger unnecessary local-backup recovery.
 - Added stable IDs for new connectors; legacy connectors use their saved number as a stable fallback identity. Floating connector endpoints are included in merge identity.
+- Allocated item and connector numbers in separate per-user number sequences to prevent simultaneous creations from colliding and confusing formula references.
 - Fixed connector creation when pointer release occurs without a preceding snap update.
 - Preserved attached connectors and WorkTree group references when duplicating slides, duplicating objects, or copying/pasting objects.
 - Replaced stale board settings during snapshot/history restoration and recomputed z-order counters from restored items.
@@ -32,7 +33,7 @@ Reviewed the current Omni app snapshot model, local recovery, shared Supabase sy
 ## Validation
 
 - GitHub's inline JavaScript syntax workflow passed on the final app commit.
-- Cloudflare Worker `omni` is deployed on version 107 with 100% traffic.
+- Cloudflare Worker `omni` is deployed on version 110 with 100% traffic.
 - Supabase migration files now match the applied migration versions.
 
 ## Remaining limitations / follow-up
