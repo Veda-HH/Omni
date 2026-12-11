@@ -1411,14 +1411,15 @@ function outerRuns(it){
   b.e0=ext(a,b);b.e1=ext(b,c)}
  return runs}
 function innerRuns(it){
- const out=[],t=thick(it)*.8;
+ const out=[],t=thick(it)*.8;let changed=false;
  for(const p of it.parts||[]){if(p.type!=='wall'||hiddenParts.has(p))continue;
-  if(!p.id)p.id=uid8();
+  if(!p.id){p.id=uid8();changed=true}
   let A,B;
   if(p.u2!==undefined){A=fromUV(it,p.u1,p.v1);B=fromUV(it,p.u2,p.v2)}
   else{const c=fromUV(it,p.u,p.v);A={x:c.x-1.4,z:c.z};B={x:c.x+1.4,z:c.z}}
   const dx=B.x-A.x,dz=B.z-A.z,L=Math.hypot(dx,dz);if(L<.15)continue;
   out.push({kind:'inner',it,part:p,idx:null,A,B,L,ux:dx/L,uz:dz/L,ang:Math.atan2(dz,dx),t:(p.th||t),e0:(p.th||t)/2,e1:(p.th||t)/2,segs:[{len:L}],off:[0],key:p.id})}
+ if(changed)save();
  return out}
 function runSeg(run,s){ // arc-length -> segment index + wallT for outer runs
  for(let k=0;k<run.segs.length;k++){if(s<=run.off[k]+run.segs[k].len||k===run.segs.length-1){return {k,idx:run.idx[k],t:clamp((s-run.off[k])/run.segs[k].len,0,1)}}}}
@@ -1427,14 +1428,16 @@ function partOnRun(it,part,run){ // returns arc-length s of an attached part on 
  if(!Number.isInteger(part.wallIndex)||part.host)return null;
  const k=run.idx.indexOf(part.wallIndex);if(k<0)return null;return run.off[k]+clamp(part.wallT??.5,0,1)*run.segs[k].len}
 function migrateParts(it,P){ // legacy door/window with only u,v -> nearest wall segment
+ let changed=false;
  for(const part of it.parts||[]){if((part.type==='door'||part.type==='window')&&!Number.isInteger(part.wallIndex)&&!part.host){
   const c=fromUV(it,part.u,part.v);let best=null,dist=1e9;
   for(let wi=0;wi<P.length;wi++){const a=P[wi],b=P[(wi+1)%P.length],dx=b.x-a.x,dz=b.z-a.z,t=clamp(((c.x-a.x)*dx+(c.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1),d=Math.hypot(c.x-(a.x+dx*t),c.z-(a.z+dz*t));if(d<dist){dist=d;best={wallIndex:wi,wallT:t}}}
-  if(best){part.wallIndex=best.wallIndex;part.wallT=best.wallT}}}}
+  if(best){part.wallIndex=best.wallIndex;part.wallT=best.wallT;changed=true}}}
+ return changed}
 
 /* Resolve every opening / wall-mounted part to its run. */
 function layoutBuilding(it){
- const H=wallH(it);migrateParts(it,worldPts(it));
+ const H=wallH(it);if(migrateParts(it,worldPts(it)))save();
  const runs=[...outerRuns(it),...innerRuns(it)],ops=new Map(),mounts=[];
  for(const r of runs)ops.set(r,[]);
  for(const part of it.parts||[]){if(hiddenParts.has(part))continue;
