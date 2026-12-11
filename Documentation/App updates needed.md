@@ -442,3 +442,8 @@ All building code now lives in one clearly marked block in `OmniApp/index.html` 
 - [ ] Add automated functional tests beyond the current JavaScript syntax-only GitHub Actions check.
 
 **Audit notes:** Supabase currently has RLS enabled on all four public workspace tables. The shared board row and history trigger are operating, and the saved board JSON had no missing IDs/types, duplicate item IDs, or dangling links at inspection time. Remaining Supabase advisor warnings: leaked-password protection is disabled; the allowlist-restricted join_omni_workspace() SECURITY DEFINER RPC is flagged for review; and two foreign keys are unindexed. These are not evidence of data loss, but should be reviewed separately.
+- [x] Recover unsynced local edits after reload instead of silently replacing them with the shared copy; use the saved history version for a three-way merge when available, and ask before recovering potentially conflicting changes.
+- [x] Provide explicit Keep my edits / Load latest choices when two collaborators change the same item.
+- [x] Preserve edits made while a remote save conflict is being reconciled; retry rejected or interrupted requests without dropping the pending local snapshot.
+- [x] Save imported board JSON to the shared workspace and make the import undoable.
+- [x] Recalculate slide membership efficiently after movement and clean WorkTree memberships when deleting slide pages.
