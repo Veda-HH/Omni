@@ -421,3 +421,24 @@ All building code now lives in one clearly marked block in `OmniApp/index.html` 
 - [ ] Overlay/monitor alignment for Omni OS on rotated desks and the new laptop item.
 - [ ] Sculpted (non-square) footprints with many short wall sections: a door/window needs a straight wall run at least its own width + 0.24 long.
 - [ ] Not implemented: moving interior walls (delete and redraw instead), curtains/window opening animation, multi-storey buildings, room-level auto-detection.
+
+## Persistence and undo audit (2026-12-11)
+
+- [x] Make every newly created 2D board object save immediately, including shapes, notes, widgets, images, and drawings.
+- [x] Seed the 2D undo history from the loaded board so the first edit after opening can be undone; include board settings and the ID counter in history snapshots.
+- [x] Persist To-do add/remove actions, comment resolution, counter changes, poll option text, stopwatch actions, shape-style changes, keyboard nudges/layer changes, and spreadsheet formula edits.
+- [x] Persist board theme selection and restore it with the other board settings.
+- [x] Keep the object ID counter monotonic when remote snapshots arrive, avoiding ID reuse across collaborators.
+- [x] Make Magic Building 3D undo/redo restore deleted board objects in the correct direction, undo/redo board-object moves, and preserve connected links and WorkTree memberships when deleting/restoring objects.
+- [x] Clear stale 3D undo/redo entries when a new board snapshot is loaded.
+- [x] Merge connector/link deletions correctly during simultaneous collaboration instead of reintroducing links removed by the other collaborator.
+- [x] Keep slide membership saved when objects enter/leave slides; treat slide visibility and attachment bookkeeping as derived runtime state.
+- [x] Separate a clock widget's visual design preset from its stopwatch start timestamp, and migrate older saved clock values.
+- [x] Refresh the browser-local backup whenever a shared board snapshot is loaded.
+- [x] Inspect Supabase schema, RLS policies, version metadata trigger, history trigger, and current saved board data. No database schema change was needed for these application fixes.
+- [ ] Browser-test creating, editing, deleting, undoing, redoing, refreshing, and reopening every board object/widget type.
+- [ ] Browser-test Magic Building edits and undo/redo with a real saved building, doors, windows, furniture, finishes, and lighting; the current shared board had no Magic Building object at audit time.
+- [ ] Browser-test two-account simultaneous edits, link deletion, slide membership, network interruption/recovery, and immediate tab-close behavior.
+- [ ] Add automated functional tests beyond the current JavaScript syntax-only GitHub Actions check.
+
+**Audit notes:** Supabase currently has RLS enabled on all four public workspace tables. The shared board row and history trigger are operating, and the saved board JSON had no missing IDs/types, duplicate item IDs, or dangling links at inspection time. Remaining Supabase advisor warnings: leaked-password protection is disabled; the allowlist-restricted join_omni_workspace() SECURITY DEFINER RPC is flagged for review; and two foreign keys are unindexed. These are not evidence of data loss, but should be reviewed separately.
