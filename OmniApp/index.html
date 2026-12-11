@@ -2289,7 +2289,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   if(remoteSaving)return;
   remoteSaving=true;
   const seq=editSeq,snapshot=dump();
-  const {data,error}=await client.from('board_states').update({data:snapshot,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();
+  let result;try{result=await client.from('board_states').update({data:snapshot,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle()}catch(error){remoteSaving=false;console.error('Omni save request failed',error);const delay=Math.min(30000,1000*Math.pow(2,Math.min(remoteRetry++,5)));status('Connection issue · retrying save…');clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,delay);return}const {data,error}=result;
   if(error){
    remoteSaving=false;console.error('Omni save failed',error);
    const code=Number(error.status||0),retryable=!code||code===408||code===429||code>=500;
@@ -2299,7 +2299,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   }
   if(!data){
    const latest=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
-   if(latest.error){remoteSaving=false;status('Could not reconcile latest board');reloadBtn.hidden=false;return}
+   if(latest.error){remoteSaving=false;status('Could not reconcile latest board · retrying');reloadBtn.hidden=false;clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,1500);return}
    const merged=mergeSnapshots(remoteBase,dump(),latest.data.data);
    if(merged.conflicts.length){remoteSaving=false;clearTimeout(remoteTimer);status('Edit conflict · same item changed by both users');reloadBtn.hidden=false;return}
    load(merged.data);remoteVersion=Number(latest.data.version);remoteBase=latest.data.data;remoteDirty=true;editSeq++;remoteSaving=false;omniBackupMarkPending();clearTimeout(remoteTimer);remoteTimer=setTimeout(runRemoteSave,180);return;
