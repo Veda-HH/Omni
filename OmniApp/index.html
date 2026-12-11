@@ -2244,8 +2244,17 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   const {data:board,error:boardError}=await client.from('board_states').select('data,version').eq('workspace_id',workspaceId).single();
   if(boardError||!board){say('Could not load the shared board: '+(boardError?.message||'No board record'));return}
   remoteVersion=Number(board.version);remoteBase=board.data;
+  let recoveredPending=false;
   if(board.data&&Array.isArray(board.data.items)){
-   load(board.data);
+   let pending=null,localBackup=null;
+   try{pending=JSON.parse(localStorage.getItem('omni1_pending')||'null');localBackup=JSON.parse(localStorage.getItem('omni1')||'null')}catch(e){}
+   if(pending&&pending.workspaceId===workspaceId&&localBackup&&Array.isArray(localBackup.items)){
+    const normalize=o=>JSON.stringify(o,(k,v)=>['el','pgc','hid'].includes(k)?undefined:v);
+    const same=normalize(localBackup)===normalize(board.data);
+    if(!same)recoveredPending=Number(pending.baseVersion)===remoteVersion||confirm('Omni found local edits that were not confirmed as saved. The shared board has changed since that copy was made. Recovering the local copy may overwrite recent changes from the other user. Recover the local copy?');
+   }
+   if(recoveredPending)load(localBackup);
+   else{load(board.data);localStorage.removeItem('omni1_pending')}
   }else{
    let initial=dump();
    let local=null;
@@ -2253,11 +2262,11 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
    if(local)initial=local;
    const {data:saved,error:saveError}=await client.from('board_states').update({data:initial,updated_by:user.id}).eq('workspace_id',workspaceId).eq('version',remoteVersion).select('version').maybeSingle();
    if(saveError||!saved){say('Initial board setup was not confirmed. Your browser copy has been left untouched. '+(saveError?.message||'The board changed during setup; sign in again.'));return}
-   remoteVersion=Number(saved.version);remoteBase=initial;
+   remoteVersion=Number(saved.version);remoteBase=initial;localStorage.removeItem('omni1_pending');
    load(initial);
   }
-  remoteDirty=false;const userSeed=Array.from(user.id).reduce((n,ch)=>(n+ch.charCodeAt(0))%997,0);uid=Math.max(uid,Date.now()*1000+userSeed);remoteReady=true;
-  gate.hidden=true;syncBox.hidden=false;status('Connected · synced');await refreshHistory();
+  remoteDirty=!!recoveredPending;const userSeed=Array.from(user.id).reduce((n,ch)=>(n+ch.charCodeAt(0))%997,0);uid=Math.max(uid,Date.now()*1000+userSeed);remoteReady=true;
+  gate.hidden=true;syncBox.hidden=false;status(recoveredPending?'Recovering unsynced local edits…':'Connected · synced');if(recoveredPending)omniRemoteSave();await refreshHistory();
   if(channel)await client.removeChannel(channel);
   channel=client.channel('omni-board-'+workspaceId,{config:{presence:{key:user.id}}}).on('broadcast',{event:'cursor'},({payload})=>{if(!payload||payload.userId===user.id)return;drawRemoteCursor(payload)}).on('broadcast',{event:'cursor-style'},({payload})=>{if(!payload||payload.userId===user.id)return;const node=remoteCursors.get(payload.userId);if(node)drawRemoteCursor({userId:payload.userId,x:parseFloat(node.style.left),y:parseFloat(node.style.top),name:node.querySelector('.name').textContent,color:getComputedStyle(node).getPropertyValue('--cursor-color'),skin:payload.skin})}).on('broadcast',{event:'cursor-leave'},({payload})=>{if(payload?.userId)removeRemoteCursor(payload.userId)}).on('presence',{event:'sync'},()=>renderOnlineUsers()).on('presence',{event:'join'},()=>renderOnlineUsers()).on('presence',{event:'leave'},({key})=>{removeRemoteCursor(key);renderOnlineUsers()}).on('postgres_changes',{event:'INSERT',schema:'public',table:'board_history',filter:'workspace_id=eq.'+workspaceId},()=>refreshHistory()).on('postgres_changes',{event:'UPDATE',schema:'public',table:'board_states',filter:'workspace_id=eq.'+workspaceId},payload=>{
    const next=payload.new;if(!next||Number(next.version)<=remoteVersion||next.updated_by===user.id)return;
