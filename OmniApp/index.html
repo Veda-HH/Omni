@@ -551,8 +551,8 @@ function sync(){$('#bgr').value=B.grid;$('#bsz').value=B.size;$('#bsn').checked=
 bp.oninput=e=>{const t=e.target.id,v=e.target.value;if(t=='bbg')B.bg=v;if(t=='bgr')B.grid=v;if(t=='bsz')B.size=+v;if(t=='bsn')B.snap=e.target.checked;if(t=='bth'){B.theme=v;document.documentElement.dataset.theme=v=='auto'?'':v}apply();save()};
 bp.onclick=e=>{const t=e.target.id;if(e.target.dataset.t){tpl(e.target.dataset.t);bp.hidden=true}if(t=='bbr'){B.bg='';apply();save()}if(t=='bex'){const j=JSON.stringify(dump());$('#bjs').value=j;$('#bjs').select();try{navigator.clipboard.writeText(j)}catch(x){}}if(t=='bim'){try{const before=snapS(),data=JSON.parse($('#bjs').value);load(data);H=[before,snapS()];HI=1;save(true);toast('Board JSON loaded and saved')}catch(x){alert('That JSON could not be read.')}}if(t=='bcl'){items.forEach(i=>i.el.remove());items=[];LK=[];select(null);save()}};
 const dump=()=>JSON.parse(JSON.stringify({items,LK,B,uid},(k,v)=>['el','pgc','hid'].includes(k)?undefined:v));
-let omniRemoteSave=()=>{};
-function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}omniRemoteSave()}
+let omniRemoteSave=()=>{},omniBackupMarkPending=()=>{};
+function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()));omniBackupMarkPending()}catch(e){console.warn('Omni local backup failed',e)}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}omniRemoteSave()}
 function load(d){items.forEach(i=>i.el.remove());items=d.items;LK=d.LK||[];Object.assign(B,d.B||{});uid=Math.max(uid,d.uid||100);items.forEach(i=>{if(i.type=='doc'&&!i.hc){i.hc=i.c;i.c='#ffffff'}if(i.type=='sheet'&&!i.hc){i.hc='#c9ecd0';i.c='#ffffff'}if(i.type==='clock'){if(!i.skin&&typeof i.st==='string'&&!Number.isFinite(Number(i.st))){i.skin=i.st;i.st=0}else if(!i.skin)i.skin='classic'}});items.forEach(mk);select(null);sync();apply();if(typeof slV==='function')slV();try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){console.warn('Omni local backup failed',e)}if(typeof snapS==='function'){H=[snapS()];HI=0}if(typeof MBX!=='undefined'&&MBX.ST){MBX.ST.undo.length=0;MBX.ST.redo.length=0}}
 addEventListener('input',save);addEventListener('change',save);
 function fit(){if(!items.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;items.forEach(i=>{if(i.type=='draw')i.pts.forEach(p=>{a=Math.min(a,p[0]+i.x);b=Math.min(b,p[1]+i.y);c=Math.max(c,p[0]+i.x);d=Math.max(d,p[1]+i.y)});else{a=Math.min(a,i.x);b=Math.min(b,i.y);c=Math.max(c,i.x+i.w);d=Math.max(d,i.y+i.h)}});z=Math.min(2,innerWidth/(c-a+160),innerHeight/(d-b+200));px=innerWidth/2-(a+c)/2*z;py=innerHeight/2-(b+d)/2*z;apply()}
@@ -2195,6 +2195,7 @@ function tick(t){requestAnimationFrame(tick);if(mode2)return;const dt=Math.min(.
   let pendingEmail='';
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  let user=null,workspaceId=null,remoteVersion=0,remoteReady=false,remoteDirty=false,remoteTimer=null,channel=null,lastCursorSent=0,remoteSaving=false,editSeq=0,remoteBase=null,remoteRetry=0;const remoteCursors=new Map();
+ omniBackupMarkPending=()=>{if(!remoteReady||!workspaceId||!user)return;try{localStorage.setItem('omni1_pending',JSON.stringify({workspaceId,baseVersion:remoteVersion,savedAt:Date.now()}))}catch(e){console.warn('Omni pending-save marker failed',e)}};
  document.body.insertAdjacentHTML('beforeend',`
  <div id="omni-gate"><div class="og-card"><h1>omni<span style="color:#ff8b62">.</span></h1>
  <p>Your private workspace. Sign in to continue.</p>
