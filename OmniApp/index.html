@@ -553,7 +553,7 @@ bp.onclick=e=>{const t=e.target.id;if(e.target.dataset.t){tpl(e.target.dataset.t
 const dump=()=>JSON.parse(JSON.stringify({items,LK,B,uid},(k,v)=>k=='el'?undefined:v));
 let omniRemoteSave=()=>{};
 function save(h){try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){}if(h!==true){clearTimeout(ct);ct=setTimeout(commit,350)}omniRemoteSave()}
-function load(d){items.forEach(i=>i.el.remove());items=d.items;LK=d.LK||[];Object.assign(B,d.B||{});uid=d.uid||100;items.forEach(i=>{if(i.type=='doc'&&!i.hc){i.hc=i.c;i.c='#ffffff'}if(i.type=='sheet'&&!i.hc){i.hc='#c9ecd0';i.c='#ffffff'}});items.forEach(mk);select(null);sync();apply();if(typeof snapS==='function'){H=[snapS()];HI=0}}
+function load(d){items.forEach(i=>i.el.remove());items=d.items;LK=d.LK||[];Object.assign(B,d.B||{});uid=Math.max(uid,d.uid||100);items.forEach(i=>{if(i.type=='doc'&&!i.hc){i.hc=i.c;i.c='#ffffff'}if(i.type=='sheet'&&!i.hc){i.hc='#c9ecd0';i.c='#ffffff'}});items.forEach(mk);select(null);sync();apply();try{localStorage.setItem('omni1',JSON.stringify(dump()))}catch(e){console.warn('Omni local backup failed',e)}if(typeof snapS==='function'){H=[snapS()];HI=0}}
 addEventListener('input',save);addEventListener('change',save);
 function fit(){if(!items.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;items.forEach(i=>{if(i.type=='draw')i.pts.forEach(p=>{a=Math.min(a,p[0]+i.x);b=Math.min(b,p[1]+i.y);c=Math.max(c,p[0]+i.x);d=Math.max(d,p[1]+i.y)});else{a=Math.min(a,i.x);b=Math.min(b,i.y);c=Math.max(c,i.x+i.w);d=Math.max(d,i.y+i.h)}});z=Math.min(2,innerWidth/(c-a+160),innerHeight/(d-b+200));px=innerWidth/2-(a+c)/2*z;py=innerHeight/2-(b+d)/2*z;apply()}
 $('#zoom').insertAdjacentHTML('beforeend','<button id="zf" title="Fit to content">⤢</button>');$('#zf').onclick=fit;
@@ -671,7 +671,7 @@ function align(k){const L=ms.filter(i=>i.type!='draw');if(L.length<2)return;cons
 $('#ctx').onclick=e=>{const t=e.target.closest('button'),a=t&&t.dataset.a;if(!a)return;if(selL){if(a=='rev')lrev(selL);if(a=='unlink')lunlink(selL)}else if(ms.length){if(a=='fr')ms.forEach(i=>{i.z=++zt;pos(i)});if(a=='bk')ms.forEach(i=>{i.z=--zb;pos(i)});if(a=='lk'){const v=!sel.lock;ms.forEach(i=>i.lock=v)}if(a=='al')align(t.dataset.k)}if(a=='info'){IN=!IN;inspR()}if(a=='dup')dup();if(a=='del')del();rl();ctx();save()};
 // more widgets
 function pol(it){const tot=it.opts.reduce((s,o)=>s+o.v,0)||1,n=mkw(it,`<div class="hd"><span data-e class="tt"></span></div><div class="bd">${it.opts.map((o,i)=>`<div class="po"><div class="pf" style="width:${o.v/tot*100}%"></div><span data-e data-po="${i}">${esc(o.t)}</span><button class="mini" data-a="v" data-i="${i}">▲ ${o.v}</button></div>`).join('')}<button class="mini" data-a="pa">＋ Option</button></div>`);n.querySelector('.tt').innerText=it.text;paint(it)}
-MKX.poll=it=>{pol(it);const e=it.el;e.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.po!==undefined){it.opts[+t.dataset.po].t=t.innerText;ev.stopImmediatePropagation()}});e.addEventListener('click',ev=>{const a=ev.target.dataset.a;if(a=='v')it.opts[+ev.target.dataset.i].v++;else if(a=='pa')it.opts.push({t:'Option',v:0});else return;pol(it);save()})};
+MKX.poll=it=>{pol(it);const e=it.el;e.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.po!==undefined){it.opts[+t.dataset.po].t=t.innerText;save();ev.stopImmediatePropagation()}});e.addEventListener('click',ev=>{const a=ev.target.dataset.a;if(a=='v')it.opts[+ev.target.dataset.i].v++;else if(a=='pa')it.opts.push({t:'Option',v:0});else return;pol(it);save()})};
 function rtr(it){const n=mkw(it,`<div class="lb" data-e style="padding:8px 12px;font-weight:700"></div><div class="stars">${[1,2,3,4,5].map(i=>`<button data-a="s" data-i="${i}" class="${i<=it.n?'on':''}">★</button>`).join('')}</div>`);n.querySelector('.lb').innerText=it.text}
 MKX.rating=it=>{rtr(it);it.el.addEventListener('click',ev=>{if(ev.target.dataset.a=='s'){it.n=+ev.target.dataset.i;rtr(it);save()}})};
 function dcr(it){const n=mkw(it,`<div class="lb" data-e style="padding:8px 12px;font-weight:700"></div><div class="die">${'⚀⚁⚂⚃⚄⚅'[it.n-1]}</div><button class="mini" data-a="r" style="margin:0 auto 10px">🎲 Roll</button>`);n.querySelector('.lb').innerText=it.text}
@@ -1774,6 +1774,7 @@ function pushUndo(it){ST.undo.push({id:it.id,state:snapState(it)});if(ST.undo.le
 function applyState(it,state){for(const k of STATE_KEYS)delete it[k];Object.assign(it,JSON.parse(JSON.stringify(state)))}
 function undo(redo){const from=redo?ST.redo:ST.undo,to=redo?ST.undo:ST.redo,e=from.pop();if(!e){toast(redo?'Nothing to redo':'Nothing to undo');return}
  if(e.kind==='board-item'){const item=e.item,at=items.findIndex(x=>x===item||x.id===item.id);if(redo){if(at>=0){const removed=items.splice(at,1)[0];if(removed.el)removed.el.remove()}}else if(at<0){const restored=JSON.parse(JSON.stringify(item,(k,v)=>k==='el'?undefined:v));items.splice(Math.max(0,Math.min(e.index,items.length)),0,restored);mk(restored);e.item=restored}to.push(e);select(null);rebuild();toast(redo?'Redone':'Undone');return}
+  if(e.kind==='board-item-move'){const it=items.find(i=>i.id===e.id);if(!it){from.push(e);toast('Moved item no longer exists; undo was kept');return}const target=redo?e.after:e.before;it.x=target.x;it.y=target.y;to.push(e);select(null);rebuild();toast(redo?'Redone':'Undone');return}
  const it=items.find(i=>i.id===e.id);if(!it){from.push(e);toast('The building is no longer on the board; undo was kept');return}
  to.push({id:it.id,state:snapState(it)});applyState(it,e.state);ST.sel=null;rebuild();toast(redo?'Redone':'Undone')}
 function rebuild(){build();if(typeof links3==='function')links3();save();renderDock()}
@@ -1964,7 +1965,7 @@ function moveAct(info){
   if(info.k==='item'&&info.it.type!=='magicBuilding'){ST.carry={it:info.it,board:true};toast('Aim at the ground and click to drop');setMode2carry();return}
   toast('That cannot be moved here');return}
  const c=ST.carry;
- if(c.board){const gp=groundPoint();if(!gp){toast('Aim at the ground');return}c.it.x=gp.x*S+ox-c.it.w/2;c.it.y=gp.z*S+oy-c.it.h/2;if(c.it.el){c.it.el.remove();mk(c.it)}ST.carry=null;rebuild();toast('Moved');return}
+ if(c.board){const gp=groundPoint();if(!gp){toast('Aim at the ground');return}const before={x:c.it.x,y:c.it.y};c.it.x=gp.x*S+ox-c.it.w/2;c.it.y=gp.z*S+oy-c.it.h/2;const after={x:c.it.x,y:c.it.y};ST.undo.push({kind:'board-item-move',id:c.it.id,before,after});if(ST.undo.length>60)ST.undo.shift();ST.redo=[];if(c.it.el){c.it.el.remove();mk(c.it)}ST.carry=null;rebuild();toast('Moved · undo available');return}
  const res=ST.res;if(!res||!res.ok){toast(res?res.reason:'Cannot drop here');return}
  hiddenParts.delete(c.part);const part=c.part,pend=c.pend;ST.carry=null;
  edit(c.it,()=>writePart(part,pend,res));toast('Moved');setMode2carry()}
