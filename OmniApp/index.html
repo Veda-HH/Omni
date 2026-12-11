@@ -1777,7 +1777,7 @@ function undo(redo){const from=redo?ST.redo:ST.undo,to=redo?ST.undo:ST.redo,e=fr
   if(e.kind==='board-item-move'){const it=items.find(i=>i.id===e.id);if(!it){from.push(e);toast('Moved item no longer exists; undo was kept');return}const target=redo?e.after:e.before;it.x=target.x;it.y=target.y;to.push(e);select(null);rebuild();toast(redo?'Redone':'Undone');return}
  const it=items.find(i=>i.id===e.id);if(!it){from.push(e);toast('The building is no longer on the board; undo was kept');return}
  to.push({id:it.id,state:snapState(it)});applyState(it,e.state);ST.sel=null;rebuild();toast(redo?'Redone':'Undone')}
-function rebuild(){build();if(typeof links3==='function')links3();save();renderDock()}
+function rebuild(){build();rl();if(typeof links3==='function')links3();items.forEach(i=>i.type==='worktree'&&wtr(i));save();renderDock()}
 function edit(it,fn){pushUndo(it);fn();rebuild()}
 const snapV=v=>ST.snap?Math.round(v/.25)*.25:v;
 const partName=p=>p.type==='furniture'?(FURN[p.kind||'desk']||{name:'Furniture'}).name:p.type==='door'?(DOORS[p.style]||DOORS.single).name:p.type==='window'?(WINDOWS[p.style]||WINDOWS.standard).name:'Interior wall';
